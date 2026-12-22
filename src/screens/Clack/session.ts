@@ -1,6 +1,6 @@
 // One typing session: turns what the text field receives into key strokes, keeps the time, and drives the machine and
 // the sounds. The page mounts one of these and ends it on the way out.
-import { createTest, erase, scoreTest, typeLetter, typeSpace, type Score } from './engine.ts';
+import { createTest, erase, scoreTest, typeLetter, typeSpace, type Score, type WordStyle } from './engine.ts';
 import { createMachine } from './machine.ts';
 import { createSound } from './sound.ts';
 
@@ -25,7 +25,8 @@ export const createSession = (stage: HTMLElement, field: HTMLTextAreaElement, te
     const listening = new AbortController();
     const { signal } = listening;
 
-    let test = createTest();
+    let style: WordStyle = { punctuation: false, numbers: false };
+    let test = createTest(style);
     let phase: Phase = 'ready';
     let limit = 30;
     let clock = 0;
@@ -45,7 +46,7 @@ export const createSession = (stage: HTMLElement, field: HTMLTextAreaElement, te
 
     const restart = () => {
         window.clearInterval(clock);
-        test = createTest();
+        test = createTest(style);
         tell.onResult(null);
         tell.onLeft(limit);
         enter('ready');
@@ -229,6 +230,11 @@ export const createSession = (stage: HTMLElement, field: HTMLTextAreaElement, te
         setLimit: (seconds: number) => {
             if (seconds === limit) return;
             limit = seconds;
+            restart();
+        },
+        setStyle: (next: WordStyle) => {
+            if (next.punctuation === style.punctuation && next.numbers === style.numbers) return;
+            style = next;
             restart();
         },
         setMuted: sound.setMuted,

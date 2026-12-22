@@ -1,13 +1,16 @@
 import './clack.css';
 import Controls from './components/Controls';
-import { LampButton, LampMenu } from './components/LampMenu';
+import { LampButton, LampMenu, SoundButton } from './components/LampMenu';
 import Machine from './components/Machine';
 import Report from './components/Report';
+import SettingsMenu from './components/SettingsMenu';
 import { useClack } from './useClack';
 
-// Which lamp control the page shows: 'v1' is the plain on/off button, 'v2' the menu with animated switches for the lamp
-// and the blinking lights.
-const LAMP_CONTROL = 'v2' as 'v1' | 'v2';
+// What stands to the right of the times:
+//   'v1' a sound button and a plain lamp button
+//   'v2' a sound button and a menu with switches for the lamp and the blinking lights
+//   'v3' one settings button for all of these, the paper and the kind of words
+const CONTROLS = 'v3' as 'v1' | 'v2' | 'v3';
 
 // What to do next, worded for a keyboard and for a touch screen. CSS shows the one that fits the device.
 const HINTS = {
@@ -18,7 +21,10 @@ const HINTS = {
 };
 
 const Clack = () => {
-    const { stage, field, phase, limit, left, result, away, caps, lamp, blink, muted, chooseLimit, restart, toggleLamp, toggleBlink, toggleSound } = useClack();
+    const {
+        stage, field, phase, limit, left, result, away, caps, lamp, blink, muted, paper, tint, style,
+        chooseLimit, restart, toggleLamp, toggleBlink, toggleSound, setPaper, toggleTint, setStyle,
+    } = useClack(CONTROLS === 'v3');
     const [keyboard, touch] = HINTS[away ? 'away' : phase];
 
     return (
@@ -31,7 +37,7 @@ const Clack = () => {
                 ref={stage}
                 data-phase={phase}
                 data-away={away || undefined}
-                data-blink={(LAMP_CONTROL === 'v2' && blink) || undefined}
+                data-blink={(CONTROLS !== 'v1' && blink) || undefined}
             >
                 <Machine>{result && <Report score={result} limit={limit} />}</Machine>
                 <div className="clack-meter">
@@ -52,9 +58,17 @@ const Clack = () => {
                     data-lpignore="true"
                 />
                 <p className="clack-hint"><span>{keyboard}</span><span>{touch}</span></p>
-                <Controls limit={limit} muted={muted} onRestart={restart} onLimit={chooseLimit} onSound={toggleSound}>
-                    {LAMP_CONTROL === 'v1' && <LampButton lamp={lamp} onLamp={toggleLamp} />}
-                    {LAMP_CONTROL === 'v2' && <LampMenu lamp={lamp} blink={blink} onLamp={toggleLamp} onBlink={toggleBlink} />}
+                <Controls limit={limit} onRestart={restart} onLimit={chooseLimit}>
+                    {CONTROLS !== 'v3' && <SoundButton muted={muted} onSound={toggleSound} />}
+                    {CONTROLS === 'v1' && <LampButton lamp={lamp} onLamp={toggleLamp} />}
+                    {CONTROLS === 'v2' && <LampMenu lamp={lamp} blink={blink} onLamp={toggleLamp} onBlink={toggleBlink} />}
+                    {CONTROLS === 'v3' && (
+                        <SettingsMenu
+                            lamp={lamp} muted={muted} blink={blink} paper={paper} tint={tint} style={style}
+                            onLamp={toggleLamp} onSound={toggleSound} onBlink={toggleBlink}
+                            onPaper={setPaper} onTint={toggleTint} onStyle={setStyle}
+                        />
+                    )}
                 </Controls>
             </div>
         </main>

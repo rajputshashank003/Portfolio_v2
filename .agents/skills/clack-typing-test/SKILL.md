@@ -1,6 +1,6 @@
 ---
 name: clack-typing-test
-description: Maintain Clack, the typewriter typing speed test at /clack in this portfolio (src/screens/Clack). Use when fixing a bug on that page, changing its look, lamp, night mode, blinking lights, sounds, words, time limits or scoring, or when a change to the shared header, footer, phone menu, routes or Tailwind colours could affect it.
+description: Maintain Clack, the typewriter typing speed test at /clack in this portfolio (src/screens/Clack). Use when fixing a bug on that page, changing its look, paper colours, settings menu, lamp, night mode, blinking lights, sounds, words, time limits or scoring, or when a change to the shared header, footer, phone menu, routes or Tailwind colours could affect it.
 ---
 
 # Clack typing test
@@ -39,7 +39,7 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 4. **Read the text field, not key codes.** Phone keyboards do not send usable ones.
 5. **Lines never shift while typing.** Extra letters go into the gap after the word.
 6. **`engine.ts` and `words.ts` stay free of React and the DOM**, and import with the `.ts` ending, so Node can run them.
-7. **Both lamp controls keep working.** `LAMP_CONTROL` in `Clack.tsx` switches between `v1` and `v2`; the owner asked to keep both.
+7. **All three button rows keep working.** `CONTROLS` in `Clack.tsx` switches between `v1`, `v2` and `v3`; the owner asked to keep the older ones. The scripts check `v3` only, so try the others by hand after changing a menu.
 8. **Copy nothing from Monkeytype.** It is under the GPL. Its behaviour is fine to follow; its code, words and sounds are not.
 
 ## When something is wrong
@@ -49,7 +49,10 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 | Letters doubled, lost or swapped on a phone | `readField` and `syncField` in `session.ts`. The field holds one space and the typed part of the word. Writing to it when it already matches breaks the keyboard's composition. |
 | The keyboard covers the words, or the page jumps | `fit` in `session.ts`, then `measure` and `setRod` in `machine.ts` |
 | Results vanish as soon as they appear on a phone | `justDone` in `session.ts` |
-| Closing the lights menu starts a new test | the click listener in `components/LampMenu.tsx` |
+| Closing a menu starts a new test | the click listener in `components/usePopup.tsx` |
+| The settings menu is cut off or has the wrong height | `--tall`, which `components/SettingsMenu.tsx` measures from the view that shows |
+| Black or see-through around the paper by day | the background of `html[data-clack]` in `clack.css`. The site itself sets none. |
+| A paper has a wrong or missing colour | its block at the top of `clack.css`; each needs all nine values |
 | Another page is dark, or the header stays dark | the clean-up in `useNight` in `useClack.tsx` |
 | `Invalid array length` after leaving the page | The session must start and end in a layout effect (`useClack.tsx`). Otherwise its size observer still sees the paper after it is removed. |
 | Header colours wrong at night | the `--color-…` list near the end of `clack.css`. A Tailwind colour newly used in the header needs a line there. |
@@ -67,7 +70,9 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 - **Name:** the route in `ScreenRoutes.tsx`, `clack` in `ScreensOptions` (`src/components/utils.tsx`; the header shows this text and links to it), the entry in `SmMenu.tsx`, and the heading in `Clack.tsx`.
 - **Time limits:** `LIMITS` in `engine.ts`. The default is in `useClack.tsx`.
 - **Words:** `words.ts`. Lower case a to z, each word once; `check-rules.mjs` checks it.
-- **Colours:** the variables at the top of `clack.css`, and the night ones right below.
+- **A new paper:** its name in `papers.ts` and a block with the same nine values at the top of `clack.css`. The menu shows six in a row; for more, change `.clack-sheets` and the count in `check-page.mjs`, which also checks the contrast.
+- **A new setting:** state and `remember` in `useClack.tsx`, then a `SwitchRow` in `components/SettingsMenu.tsx`.
+- **Punctuation and numbers:** `dress` in `engine.ts`.
 - **Blinking:** `clack-chase` in `clack.css`. Keep each light under three flashes a second.
 - **Motion:** the constants at the top of `machine.ts`.
 
