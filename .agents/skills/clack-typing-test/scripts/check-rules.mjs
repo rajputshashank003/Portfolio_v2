@@ -12,7 +12,7 @@ const check = (name, run) => {
     console.log(`ok  ${name}`);
 };
 const type = (test, keys, now = 0) => [...keys].map((key) => (key === ' ' ? typeSpace(test, now) : typeLetter(test, key, now)));
-const fresh = (...words) => createTest([...words, ...WORDS]);
+const fresh = (...words) => createTest(undefined, [...words, ...WORDS]);
 
 // Counts are correct / incorrect / extra / missed, then every character left on the paper.
 for (const [keys, counts, kept] of [
@@ -104,6 +104,26 @@ check('words are plain lower case, not repeated in the list, and never the same 
     assert.equal(new Set(WORDS).size, WORDS.length);
     const { words } = createTest();
     words.forEach((word, i) => assert.ok(word !== words[i + 1] && word !== words[i + 2]));
+});
+
+check('punctuation makes sentences, numbers mix in, and both only with letters a phone keyboard has', () => {
+    const { words } = createTest({ punctuation: true, numbers: true });
+    const { words: numbered } = createTest({ punctuation: false, numbers: true });
+    words.forEach((word, i) => {
+        assert.match(word, /^([A-Za-z][a-z]*|\d{1,4})[.,?!]?$/);
+        const starts = i === 0 || /[.?!]$/.test(words[i - 1]);
+        if (/^[A-Za-z]/.test(word)) assert.equal(/^[A-Z]/.test(word), starts);
+    });
+    assert.ok(words.some((word) => /[.,?!]$/.test(word)));
+    numbered.forEach((word) => assert.match(word, /^([a-z]+|\d{1,4})$/));
+    assert.ok(numbered.some((word) => /^\d/.test(word)));
+});
+
+check('words added later keep the chosen style', () => {
+    const test = createTest({ punctuation: false, numbers: true });
+    const before = test.words.length;
+    for (let i = 0; i < 100; i += 1) type(test, 'x ');
+    assert.ok(test.words.length > before && test.words.slice(before).some((word) => /^\d/.test(word)));
 });
 
 check('both copies of the skill are the same', () => {

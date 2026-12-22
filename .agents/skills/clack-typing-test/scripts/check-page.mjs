@@ -1,5 +1,5 @@
-// Checks the typing page in a real browser: whole runs, mistakes, the lights menu, a phone keyboard, leaving the page and
-// smoothness.
+// Checks the typing page in a real browser: whole runs, mistakes, the settings menu, the papers, a phone keyboard,
+// leaving the page and smoothness.
 //   npm run build && npm run preview
 //   node .agents/skills/clack-typing-test/scripts/check-page.mjs [address] [part of a check's name, to run only that one]
 // Needs Node 22 or newer and Google Chrome, which runs hidden with a throwaway profile. Set CHROME to its path if it is
@@ -130,6 +130,7 @@ const open = async ({ width, height, phone = false }) => {
 const LAPTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844, phone: true };
 const KEYBOARD_OPEN = [390, 480]; // what a phone keyboard leaves free
+const row = (n, view = 'main') => `[data-view=${view}] .clack-row:nth-of-type(${n})`; // a row of the settings menu
 const PACE = 118; // ms per key, about 100 wpm
 
 const checks = {
@@ -161,7 +162,7 @@ const checks = {
         check(await page.focused() && await page.phase() === 'ready', 'so does tab, then enter');
     }],
 
-    'mistakes and the lights menu': [{ width: 1280, height: 720 }, async (page, check) => {
+    'mistakes and the settings menu': [{ width: 1280, height: 720 }, async (page, check) => {
         await page.go('/clack');
         await page.key(' ');
         await page.key('Backspace');
@@ -180,22 +181,99 @@ const checks = {
         await page.key('x', { held: true });
         check((await page.printed()).length === first.length, 'a held key does not repeat');
         const heard = await page.sounds();
-        await page.click('[aria-label="Sound"]');
+        await page.click('[aria-label="Settings"]');
+        await sleep(350);
+        check(await page.menuOpen() && await page.focused(), 'the settings menu opens and leaves the typing focus alone');
+        await page.click(row(2));
         await page.key(second[0]);
-        check(heard > 10 && await page.sounds() === heard, 'keys are heard until the sound button is pressed');
-
-        await page.click('[aria-label="Lights"]');
-        check(await page.menuOpen() && await page.focused(), 'the lights menu opens and leaves the typing focus alone');
-        await page.click('[role=switch]:nth-child(1)');
-        check(await page.run(`return document.documentElement.dataset.clack`) === 'night', 'its first switch brings the night');
-        await page.click('[role=switch]:nth-child(2)');
-        check(await page.run(`return getComputedStyle(document.querySelector('.clack-light'), '::after').animationName`) === 'clack-chase', 'its second switch makes the lights blink');
+        check(heard > 10 && await page.sounds() === heard, 'keys are heard until the sound is switched off');
+        check(!(await page.menuOpen()), 'typing on closes the menu');
+        await page.click('[aria-label="Settings"]');
+        await sleep(350);
+        await page.click(row(1));
+        check(await page.run(`return document.documentElement.dataset.clack`) === 'night', 'the lamp switch brings the night');
+        await page.click(row(3));
+        check(await page.run(`return getComputedStyle(document.querySelector('.clack-light'), '::after').animationName`) === 'clack-chase', 'the blinking switch makes the lights blink');
         await page.key('Escape');
         check(!(await page.menuOpen()) && await page.phase() === 'typing', 'esc closes only the menu');
         await page.key('Escape');
         check(await page.phase() === 'ready' && (await page.printed()).length === 0, 'the next esc brings new words');
         await page.go('/clack');
         check(await page.run(`return document.documentElement.dataset.clack + document.querySelector('.clack-stage').hasAttribute('data-blink')`) === 'nighttrue', 'both choices are remembered');
+    }],
+
+    'papers and typing settings': [{ width: 1280, height: 720 }, async (page, check) => {
+        // Contrast of the print on the paper in use, worked out from the colours as the browser draws them.
+        const contrast = () => page.run(`
+            const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            const probe = document.querySelector('.clack').appendChild(document.createElement('i'));
+            const mix = (...layers) => {
+                pen.clearRect(0, 0, 1, 1);
+                for (const layer of layers) { probe.style.color = layer; pen.fillStyle = getComputedStyle(probe).color; pen.fillRect(0, 0, 1, 1); }
+                const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            const day = 'var(--paper)', dark = 'var(--night)', lit = 'rgb(var(--light))';
+            const found = document.documentElement.dataset.clack === 'day'
+                ? { ghost: ratio(mix(day, 'var(--ghost)'), mix(day)), ink: ratio(mix('var(--ink)'), mix(day)) }
+                : { ghost: Math.min(ratio(mix(lit, 'var(--ghost)'), mix(lit)), ratio(mix('#fff', 'var(--ghost)'), mix(dark))), ink: ratio(mix('var(--ink)'), mix(lit)) };
+            probe.remove();
+            return found;
+        `);
+        const backdrop = () => page.run(`return [document.documentElement, document.querySelector('#root > .fixed')].map((element) => getComputedStyle(element).backgroundColor)`);
+        const solid = (colour) => colour !== 'transparent' && !/(, 0\)|\/ 0\))$/.test(colour);
+        const white = (colour) => /^(rgb\(255, 255, 255\)|color\(srgb 1 1 1\))$/.test(colour);
+        const openPapers = async () => {
+            await page.click('[aria-label="Settings"]');
+            await sleep(350);
+            await page.click(row(4));
+            await sleep(350);
+        };
+
+        await page.go('/clack');
+        check((await backdrop()).every(white), 'the page and the header are white by day, not see-through');
+        await openPapers();
+        const names = await page.run(`return [...document.querySelectorAll('.clack-sheets .clack-sheet')].map((sheet) => sheet.dataset.clackPaper)`);
+        const colours = new Set();
+        const weak = [];
+        for (const lamp of ['day', 'night']) {
+            for (const [i, name] of names.entries()) {
+                await page.click(`.clack-sheets button:nth-child(${i + 1})`);
+                await sleep(400);
+                if (lamp === 'day') colours.add(await page.run(`return getComputedStyle(document.querySelector('.clack-day')).backgroundImage`));
+                const { ghost, ink } = await contrast();
+                if (ghost < (lamp === 'day' ? 4.5 : 3) || ink < 7) weak.push(`${name} by ${lamp}: words ${ghost.toFixed(2)}, ink ${ink.toFixed(2)}`);
+            }
+            if (lamp === 'night') break;
+            await page.click(row(2, 'paper'));
+            await sleep(400);
+            const [around, bar] = await backdrop();
+            check(solid(around) && !white(around) && around === bar, 'the tint colours the page and the header alike');
+            await page.click(row(1, 'paper'));
+            await sleep(350);
+            await page.click(row(1));
+            await sleep(900);
+            await page.click(row(4));
+            await sleep(350);
+        }
+        check(colours.size === names.length && names.length === 6, 'every paper has its own colour');
+        check(weak.length === 0, 'the print is readable on every paper by day and night', weak.join(' | '));
+        check(await page.focused() && await page.phase() === 'ready', 'choosing a paper keeps the words and the typing focus');
+
+        await page.click(row(1, 'paper'));
+        await sleep(350);
+        await page.click(row(5));
+        await sleep(350);
+        await page.click(row(2, 'typing'));
+        await page.click(row(3, 'typing'));
+        const [first] = await page.upcoming();
+        check(/^([A-Z]|\d)/.test(first), 'punctuation and numbers bring new words at once', first);
+        await page.key('Escape');
+        for (const letter of `${first} `) await page.key(letter);
+        check((await page.printed()).every((cell) => cell.endsWith(':hit')), 'capitals, marks and digits can be typed');
+        await page.go('/clack');
+        check(await page.run(`const { clackPaper, clackTint } = document.documentElement.dataset; return clackPaper === '${names.at(-1)}' && clackTint === ''`) && /^([A-Z]|\d)/.test((await page.upcoming())[0]), 'the paper, the tint and the kind of words are remembered');
     }],
 
     'a phone with its keyboard': [PHONE, async (page, check) => {
@@ -230,6 +308,11 @@ const checks = {
             return pill.bottom <= innerHeight && pill.left >= 0 && pill.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth ? pill.top - rod.bottom : 0;
         `);
         check(gap > 20, 'everything fits above the keyboard');
+        await page.click('[aria-label="Settings"]');
+        await sleep(400);
+        const menuFits = await page.run(`const menu = document.querySelector('.clack-menu'); const box = menu.getBoundingClientRect(); return box.top >= 58 && box.left >= 0 && box.right <= innerWidth && menu.scrollHeight <= menu.clientHeight + 1;`);
+        check(menuFits, 'so does the settings menu');
+        await page.click('[aria-label="Settings"]');
 
         while (await page.phase() !== 'done') await sleep(50);
         await page.tap(195, 300);
@@ -242,10 +325,10 @@ const checks = {
             return [(document.querySelector('.clack-rod').getBoundingClientRect().top - stage.top) / stage.height, body.x + body.width / 2 - innerWidth / 2];
         `);
         check(Math.abs(rod - 0.58) < 0.01 && Math.abs(carriage) < 1, 'the results use the whole screen once the keyboard closes');
-        await page.click('[aria-label="Lights"]');
+        await page.click('[aria-label="Settings"]');
         const fits = await page.run(`const menu = document.querySelector('.clack-menu').getBoundingClientRect(); return menu.left >= 0 && menu.right <= innerWidth;`);
         await page.tap(195, 300);
-        check(fits && !(await page.menuOpen()) && await page.phase() === 'done', 'a tap beside the lights menu closes only the menu');
+        check(fits && !(await page.menuOpen()) && await page.phase() === 'done', 'a tap beside the settings menu closes only the menu');
         await page.tap(195, 300);
         check(await page.phase() === 'ready', 'the next tap brings new words');
     }],
@@ -259,6 +342,8 @@ const checks = {
         `);
         await page.go('/portfolio');
         await page.store('lamp', 'on');
+        await page.store('paper', 'mint');
+        await page.store('tint', 'on');
         const footer = () => page.run(`return document.body.innerText.includes('Built by rajputshashank')`);
         const before = await header();
         const footerBefore = await footer();

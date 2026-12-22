@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { LIMITS, type Score } from './engine.ts';
+import { LIMITS, type Score, type WordStyle } from './engine.ts';
+import { PAPERS, type Paper } from './papers.ts';
 import { createSession, type Phase } from './session.ts';
 
 // Storage can be blocked (private windows), and the page must work without it.
@@ -41,7 +42,21 @@ const useNight = (lamp: boolean) => {
     }, []);
 };
 
-export const useClack = () => {
+// The paper is set on <html> as well, because the header takes the tint of the page.
+const usePaper = (paper: Paper, tint: boolean) => {
+    useLayoutEffect(() => {
+        const page = document.documentElement;
+        page.dataset.clackPaper = paper;
+        page.toggleAttribute('data-clack-tint', tint);
+        return () => {
+            delete page.dataset.clackPaper;
+            delete page.dataset.clackTint;
+        };
+    }, [paper, tint]);
+};
+
+// Without the settings menu there is no way to change the paper and the words, so both stay as they are at first.
+export const useClack = (withSettings: boolean) => {
     const stage = useRef<HTMLDivElement>(null);
     const field = useRef<HTMLTextAreaElement>(null);
     const session = useRef<ReturnType<typeof createSession> | null>(null);
@@ -56,7 +71,15 @@ export const useClack = () => {
     const [blink, setBlink] = useState(() => recall('blink') === 'on');
     const [muted, setMuted] = useState(() => recall('sound') === 'off');
 
+    const [paper, setPaper] = useState<Paper>(() => PAPERS.find((name) => withSettings && name === recall('paper')) ?? 'pink');
+    const [tint, setTint] = useState(() => withSettings && recall('tint') === 'on');
+    const [style, setStyle] = useState<WordStyle>(() => ({
+        punctuation: withSettings && recall('punctuation') === 'on',
+        numbers: withSettings && recall('numbers') === 'on',
+    }));
+
     useNight(lamp);
+    usePaper(paper, tint);
 
     // A layout effect, because it ends before the paper is removed. Any later and the session would redraw a paper that
     // has no size anymore.
@@ -77,6 +100,8 @@ export const useClack = () => {
         remember('limit', `${limit}`);
     }, [limit]);
 
+    useEffect(() => session.current?.setStyle(style), [style]);
+
     useEffect(() => {
         session.current?.setMuted(muted);
         remember('sound', muted ? 'off' : 'on');
@@ -85,11 +110,19 @@ export const useClack = () => {
     useEffect(() => remember('blink', blink ? 'on' : 'off'), [blink]);
 
     useEffect(() => {
+        if (!withSettings) return;
+        remember('paper', paper);
+        remember('tint', tint ? 'on' : 'off');
+        remember('punctuation', style.punctuation ? 'on' : 'off');
+        remember('numbers', style.numbers ? 'on' : 'off');
+    }, [withSettings, paper, tint, style]);
+
+    useEffect(() => {
         if (result) session.current?.report();
     }, [result]);
 
     return {
-        stage, field, phase, limit, left, result, away, caps, lamp, blink, muted,
+        stage, field, phase, limit, left, result, away, caps, lamp, blink, muted, paper, tint, style, setPaper, setStyle,
         chooseLimit: (seconds: number) => {
             if (seconds === limit) session.current?.restart();
             else setLimit(seconds);
@@ -103,6 +136,7 @@ export const useClack = () => {
             session.current?.lampClick();
             setBlink((on) => !on);
         },
+        toggleTint: () => setTint((on) => !on),
         toggleSound: () => setMuted((off) => !off),
     };
 };

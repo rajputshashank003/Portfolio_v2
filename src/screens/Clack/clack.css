@@ -8,16 +8,57 @@
     font-display: swap;
 }
 
+/* --- papers ------------------------------------------------------------------------------------------------------- */
+
+/* The attribute is on <html> for the paper in use, and on each sample in the settings menu. Every paper has the same
+   list: its colour and its darker top, a deep shade that all print is mixed from, the carriage, and for the night the
+   dark paper, the carriage and the colour of the lamp on it. Pink is the one from the recordings. */
+[data-clack-paper='pink'] {
+    --paper: #efcbe4; --paper-top: #d9b0cd; --deep: #3b2037; --body: #f0cfe6; --body-edge: #d3a8c8;
+    --night: #3a2a38; --night-top: #46364a; --night-body: #46364d; --light: 237, 179, 183;
+}
+[data-clack-paper='cream'] {
+    --paper: #f3e6c8; --paper-top: #dfcda6; --deep: #3a2a12; --body: #f5ead0; --body-edge: #d6c196;
+    --night: #362e23; --night-top: #443b2d; --night-body: #4a4031; --light: 240, 212, 160;
+}
+[data-clack-paper='white'] {
+    --paper: #f5f2ee; --paper-top: #dcd7d0; --deep: #2b2628; --body: #f8f5f1; --body-edge: #cdc7bf;
+    --night: #302d31; --night-top: #3d393f; --night-body: #444047; --light: 240, 226, 212;
+}
+[data-clack-paper='mint'] {
+    --paper: #cfe8d5; --paper-top: #b0d1ba; --deep: #15332a; --body: #d6eedc; --body-edge: #a5c8b0;
+    --night: #24342e; --night-top: #2f433b; --night-body: #374b42; --light: 190, 226, 198;
+}
+[data-clack-paper='blue'] {
+    --paper: #cbdff2; --paper-top: #abc5de; --deep: #172b42; --body: #d2e5f6; --body-edge: #a1bcd7;
+    --night: #263140; --night-top: #323f50; --night-body: #3a485b; --light: 186, 212, 240;
+}
+[data-clack-paper='peach'] {
+    --paper: #f8d2ba; --paper-top: #e4b397; --deep: #43210f; --body: #fad9c4; --body-edge: #dba98c;
+    --night: #3a2a24; --night-top: #49362e; --night-body: #4f3b33; --light: 246, 196, 166;
+}
+
+/* Registered, so a new paper fades in. */
+@property --paper { syntax: '<color>'; inherits: true; initial-value: #efcbe4; }
+@property --paper-top { syntax: '<color>'; inherits: true; initial-value: #d9b0cd; }
+@property --tint { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+/* The page around the paper. It needs a colour of its own: without one, whatever is behind the browser shows. */
+html[data-clack] {
+    --tint: 0%;
+    --page: color-mix(in srgb, var(--paper) var(--tint), #fff);
+    background: var(--page);
+    transition: --paper 0.3s, --paper-top 0.3s, --tint 0.3s;
+}
+
+html[data-clack-tint] { --tint: 38%; }
+
 .clack {
-    --paper: #efcbe4;
-    --paper-top: #d9b0cd;
-    --ink: #21101f;
-    --ghost: rgba(74, 30, 66, 0.58);
-    --bad: #cf1d3d;
-    --text: #6b4c62;
+    --ink: color-mix(in srgb, var(--deep) 56%, #000);
+    --ghost: color-mix(in srgb, var(--deep) 72%, transparent);
+    --bad: #c81a39;
+    --text: color-mix(in srgb, var(--deep) 78%, var(--paper));
     --digits: 0.145em; /* the typeface sits high on its line; this centres it next to the icons */
-    --body: #f0cfe6;
-    --body-edge: #d3a8c8;
     position: relative;
     width: 100vw;
     font-family: 'Special Elite', 'Courier New', monospace;
@@ -31,12 +72,10 @@
 }
 
 html[data-clack='night'] .clack {
-    --ink: #150a13;
-    --ghost: rgba(58, 22, 50, 0.6);
+    --ink: color-mix(in srgb, var(--deep) 35%, #000);
+    --ghost: color-mix(in srgb, var(--deep) 59%, transparent);
     --bad: #d81c3b;
-    --text: #bfaebc;
-    --body: #46364d;
-    --body-edge: #33263a;
+    --text: color-mix(in srgb, var(--paper) 75%, var(--night));
 }
 
 .clack-stage {
@@ -70,7 +109,7 @@ html[data-clack='night'] .clack {
 
 .clack-sky { background: #0f0b12; }
 .clack-day { background: linear-gradient(var(--paper-top), var(--paper) 46%); }
-.clack-dusk { background: linear-gradient(#46364a, #3a2a38 34%); }
+.clack-dusk { background: linear-gradient(var(--night-top), var(--night) 34%); }
 
 .clack-sky,
 .clack-dusk {
@@ -235,7 +274,6 @@ html[data-clack='night'] .clack-under {
 }
 
 .clack-beam i {
-    --light: 237, 179, 183;
     --cone: conic-gradient(
         from -57deg at 50% calc(100% + var(--cell) * 1.2),
         transparent 0, rgba(0, 0, 0, 0.03) 2.5deg, rgba(0, 0, 0, 0.17) 5deg, rgba(0, 0, 0, 0.4) 7.5deg, rgba(0, 0, 0, 0.68) 10deg, rgba(0, 0, 0, 0.85) 12deg,
@@ -336,6 +374,8 @@ html[data-clack='night'] .clack-rod::before {
 }
 
 html[data-clack='night'] .clack-body {
+    --body-edge: color-mix(in srgb, var(--night-body) 74%, #000);
+    background: var(--night-body);
     box-shadow:
         inset 0 calc(var(--cell) * 0.08) 0 rgba(255, 255, 255, 0.07),
         inset 0 calc(var(--cell) * -0.16) calc(var(--cell) * 0.3) var(--body-edge),
@@ -507,10 +547,10 @@ html[data-clack='night'] .clack-arm i + i { background: linear-gradient(90deg, #
     transition: opacity 0.15s;
 }
 
-.clack-pill hr { width: 1px; height: 18px; margin-inline: 4px; border: 0; background: #3b2037; opacity: 0.3; }
+.clack-pill hr { width: 1px; height: 18px; margin-inline: 4px; border: 0; background: var(--deep); opacity: 0.3; }
 
 .clack-pill > button,
-.clack-lamp > button {
+.clack-pill > div > button {
     display: grid;
     place-items: center;
     width: 44px;
@@ -518,21 +558,21 @@ html[data-clack='night'] .clack-arm i + i { background: linear-gradient(90deg, #
     border-radius: 99px;
     font-size: 17px;
     line-height: 1;
-    color: #3b2037;
+    color: var(--deep);
     cursor: pointer;
 }
 
 .clack-pill svg { width: 21px; height: 21px; }
 .clack-number { transform: translateY(var(--digits)); }
-.clack-pill :is(.clack-time[aria-pressed='true'], [aria-expanded='true']) { background: rgba(59, 32, 55, 0.13); }
+.clack-pill :is(.clack-time[aria-pressed='true'], [aria-expanded='true']) { background: color-mix(in srgb, var(--deep) 13%, transparent); }
 .clack-pill button:focus-visible { outline: 2px solid #d0405a; outline-offset: -2px; }
 
-html[data-clack='night'] .clack-pill { background: rgba(230, 170, 200, 0.3); box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.22); }
+html[data-clack='night'] .clack-pill { background: rgba(var(--light), 0.26); box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.22); }
 html[data-clack='night'] .clack-pill button { color: #f3e2ec; }
 html[data-clack='night'] .clack-pill hr { background: #f3e2ec; }
 html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria-expanded='true']) { background: rgba(255, 255, 255, 0.16); }
 
-/* the lights menu */
+/* the menus of the button row */
 .clack-lamp { position: relative; }
 
 .clack-menu {
@@ -543,7 +583,7 @@ html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria
     gap: 2px;
     padding: 6px;
     border-radius: 20px;
-    background: #f8e3f1;
+    background: color-mix(in srgb, var(--paper) 50%, #fff);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 30px rgba(60, 24, 56, 0.28);
     transform: translateY(8px) scale(0.94);
     transform-origin: calc(100% - 30px) 100%;
@@ -559,7 +599,7 @@ html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria
     transition: transform 0.26s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.12s, background-color 0.3s;
 }
 
-.clack-menu button {
+.clack-row {
     display: grid;
     grid-template-columns: 24px 1fr 46px;
     align-items: center;
@@ -571,12 +611,76 @@ html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria
     line-height: 1;
     text-align: left;
     white-space: nowrap;
-    color: #3b2037;
+    color: var(--deep);
     cursor: pointer;
 }
 
-.clack-menu svg { justify-self: center; }
-.clack-menu button > span:not(.clack-dots) { transform: translateY(0.12em); }
+.clack-row > :first-child { justify-self: center; }
+.clack-row > span:not(.clack-dots) { transform: translateY(0.12em); }
+.clack-row > svg:last-child { justify-self: end; margin-right: 2px; opacity: 0.6; }
+
+/* v3: as wide as the button row and centred on it. The views lie on top of each other and slide past sideways. */
+.clack-settings .clack-menu {
+    left: 50%;
+    right: auto;
+    width: max(100%, 266px);
+    height: calc(var(--tall) + 12px);
+    max-height: calc(var(--view, 100svh) - 150px);
+    margin-left: calc(max(100%, 266px) / -2);
+    overflow: hidden auto;
+    scrollbar-width: none;
+    transition: transform 0.16s ease-in, opacity 0.12s ease-in, visibility 0s 0.16s, height 0.24s ease-out;
+}
+
+.clack-settings .clack-menu[data-open] {
+    transition: transform 0.26s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.12s, height 0.24s ease-out;
+}
+
+.clack-view {
+    grid-area: 1 / 1;
+    align-self: start;
+    display: grid;
+    gap: 2px;
+    transform: translateX(28px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.24s ease-out, opacity 0.14s, visibility 0s 0.24s;
+}
+
+.clack-view[data-view='main'] { transform: translateX(-28px); }
+
+.clack-view[data-shown] {
+    transform: none;
+    opacity: 1;
+    visibility: inherit;
+    transition: transform 0.24s ease-out, opacity 0.2s 0.04s;
+}
+
+.clack-back { grid-template-columns: 24px 1fr; opacity: 0.8; }
+
+/* little sheets with the shape of the paper */
+.clack-sheet {
+    width: 18px;
+    height: 20px;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(var(--paper-top), var(--paper) 60%);
+    box-shadow: 0 0 0 1px rgba(40, 20, 38, 0.28), 0 1px 3px rgba(40, 16, 38, 0.25);
+}
+
+.clack-sheets { display: grid; grid-template-columns: repeat(6, 1fr); padding: 4px 4px 6px; }
+.clack-sheets button { display: grid; place-items: center; height: 52px; border-radius: 12px; cursor: pointer; }
+
+.clack-sheets .clack-sheet {
+    width: 29px;
+    height: 36px;
+    border-radius: 9px 9px 3px 3px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.2s;
+}
+
+.clack-sheets [aria-pressed='true'] .clack-sheet {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e8752f, 0 5px 9px rgba(40, 16, 38, 0.3);
+}
 
 .clack-dots { display: flex; justify-content: center; gap: 3px; }
 .clack-dots i { width: 6px; height: 6px; border-radius: 50%; background: #7fa25c; }
@@ -587,7 +691,7 @@ html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria
     position: relative;
     height: 26px;
     border-radius: 99px;
-    background: rgba(59, 32, 55, 0.24);
+    background: color-mix(in srgb, var(--deep) 26%, transparent);
     box-shadow: inset 0 1px 3px rgba(40, 16, 38, 0.3);
     transition: background-color 0.25s;
 }
@@ -607,14 +711,14 @@ html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria
 
 [aria-checked='true'] > .clack-switch { background: #e8752f; }
 [aria-checked='true'] > .clack-switch::before { transform: translateX(20px); background: #fff3e6; box-shadow: 0 0 10px #ffd0a8, 0 1px 4px rgba(40, 16, 38, 0.45); }
-.clack-menu button:active > .clack-switch::before { width: 25px; } /* the knob stretches while it is pressed */
-.clack-menu button[aria-checked='true']:active > .clack-switch::before { transform: translateX(15px); }
+.clack-row:active > .clack-switch::before { width: 25px; } /* the knob stretches while it is pressed */
+.clack-row[aria-checked='true']:active > .clack-switch::before { transform: translateX(15px); }
 
-html[data-clack='night'] .clack-menu { background: #654a61; box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.18), 0 10px 30px rgba(0, 0, 0, 0.5); }
+html[data-clack='night'] .clack-menu { background: color-mix(in srgb, var(--night) 76%, rgb(var(--light))); box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.18), 0 10px 30px rgba(0, 0, 0, 0.5); }
 html[data-clack='night'] .clack-menu [aria-checked='false'] > .clack-switch { background: rgba(20, 8, 18, 0.45); }
 
 @media (hover: hover) and (pointer: fine) {
-    .clack-pill button:hover { background: rgba(59, 32, 55, 0.08); }
+    .clack-pill button:hover { background: color-mix(in srgb, var(--deep) 8%, transparent); }
 
     /* while typing, everything but the machine and the clock steps back; moving the mouse brings it all back */
     html[data-clack-calm] .clack { cursor: none; }
@@ -629,7 +733,7 @@ html[data-clack='night'] .clack-menu [aria-checked='false'] > .clack-switch { ba
 
 @media (max-width: 359px) {
     .clack-pill > button,
-    .clack-lamp > button { width: 40px; height: 40px; }
+    .clack-pill > div > button { width: 40px; height: 40px; }
     .clack-pill hr { margin-inline: 2px; }
 }
 
@@ -647,7 +751,7 @@ html[data-clack='night'] .clack-menu [aria-checked='false'] > .clack-switch { ba
 .clack + * { display: none; } /* the footer, which comes right after the page */
 
 html[data-clack] #root > .fixed {
-    background: #fff;
+    background: var(--page);
     transition: opacity 0.2s;
 }
 
@@ -662,6 +766,7 @@ html[data-clack='night'] {
     --color-neutral-700: #e9dfe8;
     --color-zinc-950: #f3e9f1;
     background: #0f0b12;
+    transition: background-color 0.01s 0.36s; /* once the night sky covers it, or there would be no dusk */
 }
 
 html[data-clack='night'] #root > .fixed { background: #0f0b12; }
@@ -669,7 +774,7 @@ html[data-clack-sky][data-clack='night'] #root > .fixed { animation: clack-heade
 html[data-clack-sky][data-clack='day'] #root > .fixed { animation: clack-header-dawn 0.56s linear; }
 
 @keyframes clack-header-dusk {
-    0% { background: #fff; }
+    0% { background: var(--page); }
     40% { background: #85789c; }
     70% { background: #463a5d; }
     100% { background: #0f0b12; }
@@ -679,7 +784,7 @@ html[data-clack-sky][data-clack='day'] #root > .fixed { animation: clack-header-
     0% { background: #0f0b12; }
     40% { background: #5b4a7c; }
     72% { background: #b9aec8; }
-    100% { background: #fff; }
+    100% { background: var(--page); }
 }
 
 /* the phone menu opens over the page and keeps its own light colours */
@@ -689,6 +794,7 @@ html[data-clack='night'] .menu_par {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html[data-clack],
     .clack *,
     .clack *::before,
     html[data-clack] #root > .fixed {

@@ -6,7 +6,15 @@ export const LIMITS = [15, 30, 60];
 const MAX_EXTRA = 20; // letters accepted past the end of a word
 const AHEAD = 80; // words kept ready after the current one
 
+// What is mixed into the plain words.
+export interface WordStyle {
+    punctuation: boolean;
+    numbers: boolean;
+}
+const PLAIN: WordStyle = { punctuation: false, numbers: false };
+
 export interface Test {
+    style: WordStyle;
     words: string[];
     typed: string[]; // what was typed for each word, the current word last
     at: number; // index of the current word
@@ -32,16 +40,32 @@ export interface Spot {
     col: number;
 }
 
-const addWords = (words: string[], count: number) => {
+// Sentences start with a capital and have at least two words. No quotes or apostrophes: phone keyboards bend them.
+const dress = (word: string, before: string | undefined, style: WordStyle) => {
+    const starts = before === undefined || /[.?!]$/.test(before);
+    let next = word;
+    if (style.numbers && Math.random() < 0.12) next = `${Math.floor(Math.random() * 10 ** (1 + Math.floor(Math.random() * 4)))}`;
+    if (!style.punctuation) return next;
+    if (starts) return next[0].toUpperCase() + next.slice(1);
+    const luck = Math.random();
+    const mark = luck < 0.1 ? '.' : luck < 0.17 ? ',' : luck < 0.19 ? '?' : luck < 0.2 ? '!' : '';
+    return next + mark;
+};
+
+const bare = (word?: string) => word?.toLowerCase().replace(/[.,?!]$/, '');
+
+const addWords = (words: string[], count: number, style: WordStyle) => {
     const target = words.length + count;
     while (words.length < target) {
         const word = WORDS[Math.floor(Math.random() * WORDS.length)];
-        if (word !== words[words.length - 1] && word !== words[words.length - 2]) words.push(word);
+        if (word === bare(words[words.length - 1]) || word === bare(words[words.length - 2])) continue;
+        words.push(dress(word, words[words.length - 1], style));
     }
     return words;
 };
 
-export const createTest = (words = addWords([], AHEAD * 2)): Test => ({
+export const createTest = (style = PLAIN, words = addWords([], AHEAD * 2, style)): Test => ({
+    style,
     words,
     typed: [''],
     at: 0,
@@ -75,7 +99,7 @@ export const typeSpace = (test: Test, now: number): boolean | null => {
     const ok = press(test, typed.length === test.words[test.at].length, now);
     test.at += 1;
     test.typed[test.at] = '';
-    if (test.words.length - test.at < AHEAD) addWords(test.words, AHEAD);
+    if (test.words.length - test.at < AHEAD) addWords(test.words, AHEAD, test.style);
     return ok;
 };
 

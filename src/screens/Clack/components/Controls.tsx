@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
-import { TbRefresh, TbVolume, TbVolumeOff } from 'react-icons/tb';
+import { TbRefresh } from 'react-icons/tb';
 import { LIMITS } from '../engine.ts';
 
 interface ControlsProps {
     limit: number;
-    muted: boolean;
     onRestart: () => void;
     onLimit: (seconds: number) => void;
-    onSound: () => void;
-    children: ReactNode; // the lamp control
+    children: ReactNode; // what comes after the times
 }
 
 // New words comes first, so Tab then Enter restarts from the keyboard.
-const Controls = ({ limit, muted, onRestart, onLimit, onSound, children }: ControlsProps) => {
+const Controls = ({ limit, onRestart, onLimit, children }: ControlsProps) => {
     return (
         <div className="clack-pill" role="toolbar" aria-label="Typing test">
             <button type="button" aria-label="New words" title="New words (esc)" onClick={onRestart}><TbRefresh /></button>
@@ -23,7 +21,6 @@ const Controls = ({ limit, muted, onRestart, onLimit, onSound, children }: Contr
                 </button>
             ))}
             <hr />
-            <button type="button" aria-label="Sound" title="Sound" aria-pressed={!muted} onClick={onSound}>{muted ? <TbVolumeOff /> : <TbVolume />}</button>
             {children}
         </div>
     )
