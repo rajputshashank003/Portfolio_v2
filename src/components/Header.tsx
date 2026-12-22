@@ -1,16 +1,37 @@
 import BorderWrapper from "./BorderWrapper";
 import SmMenu from "./SmMenu.tsx";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MenuIcon from "./MenuIcon.tsx";
 import { map } from "lodash";
 import { ScreensOptions } from "./utils.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
+
+// Clack is new: its nav item carries a dot until the visitor has opened it once.
+const CLACK_SEEN = 'clack-seen';
+const clackSeen = () => {
+    try {
+        return localStorage.getItem(CLACK_SEEN) === '1';
+    } catch {
+        return false;
+    }
+};
 
 const Header = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const triggerClose = useRef<any>(null);
+    const [seenClack, setSeenClack] = useState(clackSeen);
+
+    useEffect(() => {
+        if (seenClack || !location.pathname.toLowerCase().startsWith('/clack')) return;
+        try {
+            localStorage.setItem(CLACK_SEEN, '1');
+        } catch {
+            // storage is blocked: the dot comes back next time
+        }
+        setSeenClack(true);
+    }, [location.pathname, seenClack]);
 
     const handleNavClick = (opt: string) => {
         if (opt === 'contact') {
@@ -46,7 +67,7 @@ const Header = () => {
                         <MenuIcon triggerClose={triggerClose} onClick={() => setMenuOpen(prev => !prev)} />
                     </div>
                 </div>
-                <SmMenu onClose={() => triggerClose.current?.()} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+                <SmMenu onClose={() => triggerClose.current?.()} menuOpen={menuOpen} setMenuOpen={setMenuOpen} clackIsNew={!seenClack} />
             </div>
         )
     };
@@ -62,8 +83,11 @@ const Header = () => {
                             ...(isOptionActive(opt) && { color: 'var(--nav-active, black)' }),
                         }}
                         onClick={() => handleNavClick(opt)}
-                        className="text-neutral-400 max-md:hidden cursor-pointer first-letter:uppercase hover:text-neutral-700 transition-colors" >
+                        className="relative text-neutral-400 max-md:hidden cursor-pointer first-letter:uppercase hover:text-neutral-700 transition-colors" >
                         {opt}
+                        {opt === 'clack' && !seenClack && (
+                            <i aria-label="new" className="absolute -right-[7px] top-[3px] h-[6px] w-[6px] rounded-full bg-[#d0405a] ring-2 ring-white" />
+                        )}
                     </div>
                 ))
             }
