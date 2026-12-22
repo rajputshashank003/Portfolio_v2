@@ -59,7 +59,7 @@ const Header = () => {
                     <div
                         key={opt}
                         style={{
-                            ...(isOptionActive(opt) && { color: 'black' }),
+                            ...(isOptionActive(opt) && { color: 'var(--nav-active, black)' }),
                         }}
                         onClick={() => handleNavClick(opt)}
                         className="text-neutral-400 max-md:hidden cursor-pointer first-letter:uppercase hover:text-neutral-700 transition-colors" >
