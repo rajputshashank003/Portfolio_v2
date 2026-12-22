@@ -1,0 +1,698 @@
+/* Clack, the typewriter speed test.
+   machine.ts sets --cell (the width of one letter), --margin and --rod on the stage; nearly every size below is a
+   multiple of --cell, so the machine keeps its proportions on any screen. */
+
+@font-face {
+    font-family: 'Special Elite';
+    src: url('https://fonts.gstatic.com/s/specialelite/v20/XLYgIZbkc4JPUL5CVArUVL0ntnAOSFNuQsI.woff2') format('woff2');
+    font-display: swap;
+}
+
+.clack {
+    --paper: #efcbe4;
+    --paper-top: #d9b0cd;
+    --ink: #21101f;
+    --ghost: rgba(74, 30, 66, 0.58);
+    --bad: #cf1d3d;
+    --text: #6b4c62;
+    --digits: 0.145em; /* the typeface sits high on its line; this centres it next to the icons */
+    --body: #f0cfe6;
+    --body-edge: #d3a8c8;
+    position: relative;
+    width: 100vw;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+html[data-clack='night'] .clack {
+    --ink: #150a13;
+    --ghost: rgba(58, 22, 50, 0.6);
+    --bad: #d81c3b;
+    --text: #bfaebc;
+    --body: #46364d;
+    --body-edge: #33263a;
+}
+
+.clack-stage {
+    --cell: 11px;
+    --margin: 36px;
+    --rod: 300px;
+    --lid: 44px; /* where the paper starts */
+    position: relative;
+    height: calc(var(--view, 100svh) - 58px); /* 58px is the fixed header */
+    min-height: 260px;
+    overflow: hidden;
+}
+
+/* --- the page behind the paper: day, dusk, night ------------------------------------------------------------------ */
+
+.clack-sky,
+.clack-horizon,
+.clack-day,
+.clack-dusk,
+.clack-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.clack-sky,
+.clack-horizon-page {
+    position: fixed;
+    z-index: -1;
+}
+
+.clack-sky { background: #0f0b12; }
+.clack-day { background: linear-gradient(var(--paper-top), var(--paper) 46%); }
+.clack-dusk { background: linear-gradient(#46364a, #3a2a38 34%); }
+
+.clack-sky,
+.clack-dusk {
+    opacity: 0;
+    transition: opacity 0.42s ease-out 0.1s;
+}
+
+html[data-clack='night'] :is(.clack-sky, .clack-dusk) {
+    opacity: 1;
+    transition: opacity 0.27s ease-in-out 0.07s;
+}
+
+/* the day paper goes once it is covered, or its pink would show along the edge of the night paper */
+html[data-clack='night'] .clack-day {
+    opacity: 0;
+    transition: opacity 0.01s 0.36s;
+}
+
+/* a warm horizon that rises and falls once per switch, so the page passes through dusk and dawn instead of grey */
+.clack-horizon {
+    --peak: 0.3;
+    background: linear-gradient(#5b4a7c, #a9668f 42%, #ef9d86);
+    opacity: 0;
+}
+
+.clack-horizon-page { --peak: 0.85; }
+html[data-clack-sky][data-clack='night'] .clack-horizon { animation: clack-dusk 0.42s linear 0.04s both; }
+html[data-clack-sky][data-clack='day'] .clack-horizon { animation: clack-dawn 0.56s linear 0.06s both; }
+
+@keyframes clack-dusk {
+    0%, 100% { opacity: 0; }
+    42% { opacity: var(--peak); }
+}
+
+@keyframes clack-dawn {
+    0%, 100% { opacity: 0; }
+    40% { opacity: var(--peak); }
+}
+
+/* --- paper -------------------------------------------------------------------------------------------------------- */
+
+.clack-paper {
+    position: absolute;
+    inset: var(--lid) 0 0;
+    border-radius: 12.7% 12.7% 0 0 / min(46%, 210px) min(46%, 210px) 0 0;
+    overflow: hidden;
+    contain: strict;
+}
+
+.clack-grain {
+    opacity: 0.75;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .2 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)' opacity='.35'/%3E%3Cg fill='%23321a30' opacity='.55'%3E%3Ccircle cx='33' cy='70' r='1.1'/%3E%3Ccircle cx='140' cy='32' r='.8'/%3E%3Cellipse cx='214' cy='148' rx='1.8' ry='.8' transform='rotate(24 214 148)'/%3E%3Ccircle cx='322' cy='81' r='1.2'/%3E%3Cellipse cx='381' cy='212' rx='1.7' ry='.7' transform='rotate(-30 381 212)'/%3E%3Ccircle cx='72' cy='262' r='.9'/%3E%3Ccircle cx='166' cy='331' r='1.3'/%3E%3Ccircle cx='268' cy='292' r='.7'/%3E%3Cellipse cx='348' cy='362' rx='1.5' ry='.7'/%3E%3Ccircle cx='19' cy='391' r='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* the text ends at the rod: new lines come up from behind it */
+.clack-text {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--rod) - var(--lid));
+    overflow: hidden;
+    font-size: calc(var(--cell) * 1.667);
+    line-height: 1;
+}
+
+.clack-line {
+    position: absolute;
+    left: var(--margin);
+    bottom: calc(var(--cell) * 3.48); /* puts the baseline 3.9 cells above the rod */
+    display: flex;
+    white-space: pre;
+    transform-origin: 50% 100%;
+    transition: transform 0.17s cubic-bezier(0.3, 0.1, 0.25, 1), opacity 0.17s;
+    will-change: transform;
+}
+
+.clack-line span {
+    position: relative;
+    width: var(--cell);
+    height: 1em;
+    text-align: center;
+    color: var(--ghost);
+}
+
+.clack-line b { font-weight: inherit; }
+
+.clack-line [data-state='hit'] {
+    color: var(--ink);
+    opacity: var(--press);
+    transform: translateY(var(--drop)) rotate(var(--lean));
+}
+
+/* old type clogs with ink: the bowl of an "o" fills in */
+.clack-line [data-state='hit'][data-letter='o']::after {
+    content: '';
+    position: absolute;
+    inset: 41% 28% 27%;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: var(--clog);
+}
+
+.clack-line [data-state='bad'] {
+    color: var(--bad);
+    transform: rotate(var(--lean));
+}
+
+/* letters typed past the end of a word are struck over each other in the gap */
+.clack-line [data-state='bad'] b + b {
+    position: absolute;
+    inset: 0;
+    transform: translate(0.05em, -0.05em) rotate(5deg);
+}
+
+.clack-line [data-state='missed'] { box-shadow: inset 0 calc(var(--cell) * -0.12) 0 var(--bad); }
+
+/* Untyped words are printed twice: plum above the light, which reads on lit paper, and white below it, which reads on
+   dark paper. That way they stay readable on both sides of the beam. */
+.clack-under {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+}
+
+.clack-under .clack-line span { color: #fff; }
+
+html[data-clack='night'] .clack-under {
+    opacity: 1;
+    transition: opacity 0.27s ease-in-out 0.07s;
+}
+
+.clack-stage[data-phase='done'] .clack-line span:not([data-state='hit'], [data-state='bad']) { opacity: 0; }
+
+.clack-caret {
+    position: absolute;
+    left: calc(var(--cell) * -0.475);
+    top: calc(var(--rod) - var(--lid) - var(--cell) * 3.5);
+    width: calc(var(--cell) * 0.95);
+    height: max(2px, calc(var(--cell) * 0.12));
+    background: #d0405a;
+    animation: clack-blink 0.868s step-end infinite;
+}
+
+.clack-stage[data-phase='typing'] .clack-caret { animation: none; }
+.clack-stage[data-phase='done'] .clack-caret,
+.clack-stage[data-away] .clack-caret { visibility: hidden; }
+
+@keyframes clack-blink {
+    50% { opacity: 0; }
+}
+
+/* --- the lamp ----------------------------------------------------------------------------------------------------- */
+
+/* One flat colour whose strength was sampled from the recording: full for 5 cells, gone by 25, soft at about 49 degrees
+   either side, from a source 1.2 cells below the top of the carriage. It lies under the ink, so letters stay black. */
+.clack-beam {
+    position: absolute;
+    left: 0;
+    top: calc(var(--rod) - var(--lid) - var(--cell) * 0.94);
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.clack-beam i {
+    --light: 237, 179, 183;
+    --cone: conic-gradient(
+        from -57deg at 50% calc(100% + var(--cell) * 1.2),
+        transparent 0, rgba(0, 0, 0, 0.03) 2.5deg, rgba(0, 0, 0, 0.17) 5deg, rgba(0, 0, 0, 0.4) 7.5deg, rgba(0, 0, 0, 0.68) 10deg, rgba(0, 0, 0, 0.85) 12deg,
+        #000 16deg 98deg,
+        rgba(0, 0, 0, 0.85) 102deg, rgba(0, 0, 0, 0.68) 104deg, rgba(0, 0, 0, 0.4) 106.5deg, rgba(0, 0, 0, 0.17) 109deg, rgba(0, 0, 0, 0.03) 111.5deg, transparent 114deg
+    );
+    position: absolute;
+    left: calc(var(--cell) * -42.5);
+    bottom: 0;
+    width: calc(var(--cell) * 85);
+    height: calc(var(--cell) * 25);
+    background: radial-gradient(
+        ellipse 50% 100% at 50% 100%,
+        rgb(var(--light)) 20%, rgba(var(--light), 0.92) 26%, rgba(var(--light), 0.78) 32%, rgba(var(--light), 0.62) 40%, rgba(var(--light), 0.45) 48%, rgba(var(--light), 0.35) 52%,
+        rgba(var(--light), 0.27) 56%, rgba(var(--light), 0.165) 64%, rgba(var(--light), 0.095) 72%, rgba(var(--light), 0.05) 80%, rgba(var(--light), 0.02) 88%, rgba(var(--light), 0) 100%
+    );
+    -webkit-mask-image: var(--cone);
+    mask-image: var(--cone);
+    transform: scale(0.12);
+    transform-origin: 50% 104.8%;
+    opacity: 0;
+    transition: opacity 0.12s ease-in, transform 0.16s ease-in;
+}
+
+/* nightfall first, a beat of darkness, and only then the lamp grows out of the carriage */
+html[data-clack='night'] .clack-beam i {
+    transform: none;
+    opacity: 1;
+    transition: opacity 0.09s linear 0.44s, transform 0.3s cubic-bezier(0.25, 0.7, 0.35, 1) 0.44s;
+}
+
+/* the lamp opens up over the results */
+html[data-clack='night'] .clack-stage[data-phase='done'] .clack-beam i {
+    transform: scale(2.4, 1.2);
+    transition: transform 0.4s ease-out;
+}
+
+/* --- rod and carriage --------------------------------------------------------------------------------------------- */
+
+.clack-rod {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--rod);
+    height: calc(var(--cell) * 1.5);
+    background: linear-gradient(#1a1320, #2a2132 14%, #8f86a2 34%, #5b5269 46%, #3b3347 62%, #0d0812 88%, #050307);
+    box-shadow: 0 calc(var(--cell) * 0.35) calc(var(--cell) * 0.7) rgba(40, 16, 38, 0.32);
+}
+
+.clack-rod::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#040305, #0b090e 18%, #2c2c44 36%, #15121c 52%, #08060a 80%, #000);
+    opacity: 0;
+    transition: opacity 0.42s 0.1s;
+}
+
+html[data-clack='night'] .clack-rod::before {
+    opacity: 1;
+    transition: opacity 0.27s 0.07s;
+}
+
+.clack-rod i {
+    position: absolute;
+    inset-block: calc(var(--cell) * -0.35);
+    left: calc(var(--cell) * 0.4);
+    width: calc(var(--cell) * 1.35);
+    border-radius: 2px;
+    background: linear-gradient(#1b1422, #2c2435 30%, #1a1320 60%, #07040a);
+}
+
+.clack-rod i + i {
+    left: auto;
+    right: calc(var(--cell) * 0.4);
+}
+
+.clack-carriage {
+    position: absolute;
+    left: 0;
+    top: calc(var(--rod) - var(--cell));
+    width: calc(var(--cell) * 8.2);
+    height: calc(var(--cell) * 3.5);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.clack-body {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--cell) * 1.7);
+    background: var(--body);
+    box-shadow:
+        inset 0 calc(var(--cell) * 0.08) 0 rgba(255, 255, 255, 0.4),
+        inset 0 calc(var(--cell) * -0.16) calc(var(--cell) * 0.3) var(--body-edge),
+        0 calc(var(--cell) * 0.5) calc(var(--cell) * 0.9) rgba(60, 24, 56, 0.35),
+        0 0 0 0.5px rgba(90, 40, 84, 0.3);
+    transition: background-color 0.13s, box-shadow 0.13s;
+}
+
+html[data-clack='night'] .clack-body {
+    box-shadow:
+        inset 0 calc(var(--cell) * 0.08) 0 rgba(255, 255, 255, 0.07),
+        inset 0 calc(var(--cell) * -0.16) calc(var(--cell) * 0.3) var(--body-edge),
+        0 calc(var(--cell) * 0.4) calc(var(--cell) * 0.8) rgba(0, 0, 0, 0.45),
+        0 0 0 0.5px rgba(0, 0, 0, 0.3);
+}
+
+.clack-slot {
+    position: absolute;
+    top: calc(var(--cell) * -0.06);
+    left: calc(50% - var(--cell) * 0.85);
+    width: calc(var(--cell) * 1.7);
+    height: calc(var(--cell) * 0.26);
+    border-radius: 99px;
+    background: #1c0f1b;
+    transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+html[data-clack='night'] .clack-slot {
+    background: #ffd9c4;
+    box-shadow: 0 0 calc(var(--cell) * 0.7) #ffb9a6;
+    transition-delay: 0.4s;
+}
+
+.clack-light {
+    position: absolute;
+    top: calc(50% - var(--cell) * 0.27);
+    left: calc(var(--cell) * 0.96);
+    width: calc(var(--cell) * 0.54);
+    height: calc(var(--cell) * 0.54);
+    border-radius: 50%;
+    background: #7fa25c;
+    transition: background-color 0.09s;
+}
+
+.clack-light:nth-of-type(3) { left: calc(var(--cell) * 1.92); background: #220d20; }
+.clack-light:nth-of-type(4) { left: calc(var(--cell) * 2.88); background: #7d4a5c; }
+html[data-clack='night'] .clack-light { background: #a6d07a; }
+html[data-clack='night'] .clack-light:nth-of-type(3) { background: #ff8f3d; }
+html[data-clack='night'] .clack-light:nth-of-type(4) { background: #1c121e; }
+/* the "Blinking lights" switch: each light fades up in turn. Opacity only, and under 1 flash a second per light. */
+.clack-light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--lit, #9be668);
+    box-shadow: 0 0 calc(var(--cell) * 0.6) var(--lit, #9be668);
+    opacity: 0;
+}
+
+.clack-light:nth-of-type(3) { --lit: #ff9a3d; }
+.clack-light:nth-of-type(4) { --lit: #ff4257; }
+.clack-stage[data-blink] .clack-light::after { animation: clack-chase 1.2s ease-in-out infinite; }
+.clack-stage[data-blink] .clack-light:nth-of-type(3)::after { animation-delay: 0.2s; }
+.clack-stage[data-blink] .clack-light:nth-of-type(4)::after { animation-delay: 0.4s; }
+
+@keyframes clack-chase {
+    0%, 55%, 100% { opacity: 0; }
+    12%, 30% { opacity: 1; }
+}
+
+.clack .clack-light[data-part='busy'][data-on] { background: #e8752f; }
+.clack .clack-light[data-part='oops'][data-on] { background: #ff3b4e; box-shadow: 0 0 calc(var(--cell) * 0.5) #ff3b4e; }
+
+.clack-arm {
+    position: absolute;
+    top: calc(var(--cell) * -2.12);
+    left: calc(50% - var(--cell) * 0.775);
+    width: calc(var(--cell) * 1.55);
+    height: calc(var(--cell) * 5);
+    will-change: transform;
+}
+
+.clack-arm i {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--cell) * 0.42);
+    background: linear-gradient(#1c0f1b 26%, transparent 26% 48%, #1c0f1b 48%);
+}
+
+.clack-arm i + i {
+    inset: calc(var(--cell) * 0.42) calc(50% - var(--cell) * 0.2) 0;
+    height: auto;
+    background: linear-gradient(90deg, rgba(90, 60, 90, 0.6), rgba(255, 255, 255, 0.35) 45%, rgba(90, 60, 90, 0.55));
+}
+
+html[data-clack='night'] .clack-arm i { background: #0d070d; }
+html[data-clack='night'] .clack-arm i + i { background: linear-gradient(90deg, #120a12, #3a2a38 50%, #120a12); }
+
+/* --- words around the machine ------------------------------------------------------------------------------------- */
+
+.clack-meter {
+    position: absolute;
+    top: calc(var(--lid) / 2 - var(--cell) * 0.7);
+    inset-inline: var(--margin);
+    display: flex;
+    justify-content: space-between;
+    font-size: max(18px, calc(var(--cell) * 1.4));
+    line-height: 1;
+}
+
+.clack-caps { font-size: max(13px, calc(var(--cell) * 0.95)); color: #d0405a; }
+
+.clack-hint {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--rod) + var(--cell) * 4);
+    text-align: center;
+    font-size: max(14px, calc(var(--cell) * 1.1));
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.clack-hint span + span { display: none; }
+
+.clack-report {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - var(--rod) + var(--lid) + var(--cell) * 3.6); /* clear of the raised hammer */
+    color: var(--ink);
+    text-align: center;
+    font-size: calc(var(--cell) * 1.5);
+    line-height: 1.4;
+}
+
+.clack-report p {
+    width: fit-content;
+    margin-inline: auto;
+    white-space: nowrap;
+    animation: clack-type steps(22) both;
+}
+
+.clack-report b { font-size: 2.6em; font-weight: inherit; line-height: 1; }
+
+@keyframes clack-type {
+    from { clip-path: inset(-20% 100% -20% 0); }
+    to { clip-path: inset(-20% -4% -20% 0); }
+}
+
+/* the real text field: invisible, but on the typed line, so phones scroll to the right place. 16px stops iOS zooming in */
+.clack-field {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--rod) - var(--cell) * 6);
+    width: 1px;
+    height: 1em;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    opacity: 0;
+    resize: none;
+    outline: none;
+    pointer-events: none;
+}
+
+.clack-pill {
+    position: absolute;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transition: opacity 0.15s;
+}
+
+.clack-pill hr { width: 1px; height: 18px; margin-inline: 4px; border: 0; background: #3b2037; opacity: 0.3; }
+
+.clack-pill > button,
+.clack-lamp > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 99px;
+    font-size: 17px;
+    line-height: 1;
+    color: #3b2037;
+    cursor: pointer;
+}
+
+.clack-pill svg { width: 21px; height: 21px; }
+.clack-number { transform: translateY(var(--digits)); }
+.clack-pill :is(.clack-time[aria-pressed='true'], [aria-expanded='true']) { background: rgba(59, 32, 55, 0.13); }
+.clack-pill button:focus-visible { outline: 2px solid #d0405a; outline-offset: -2px; }
+
+html[data-clack='night'] .clack-pill { background: rgba(230, 170, 200, 0.3); box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.22); }
+html[data-clack='night'] .clack-pill button { color: #f3e2ec; }
+html[data-clack='night'] .clack-pill hr { background: #f3e2ec; }
+html[data-clack='night'] .clack-pill :is(.clack-time[aria-pressed='true'], [aria-expanded='true']) { background: rgba(255, 255, 255, 0.16); }
+
+/* the lights menu */
+.clack-lamp { position: relative; }
+
+.clack-menu {
+    position: absolute;
+    right: -8px;
+    bottom: calc(100% + 14px);
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 20px;
+    background: #f8e3f1;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 30px rgba(60, 24, 56, 0.28);
+    transform: translateY(8px) scale(0.94);
+    transform-origin: calc(100% - 30px) 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.16s ease-in, opacity 0.12s ease-in, visibility 0s 0.16s, background-color 0.3s;
+}
+
+.clack-menu[data-open] {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.26s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.12s, background-color 0.3s;
+}
+
+.clack-menu button {
+    display: grid;
+    grid-template-columns: 24px 1fr 46px;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    padding-inline: 12px 10px;
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1;
+    text-align: left;
+    white-space: nowrap;
+    color: #3b2037;
+    cursor: pointer;
+}
+
+.clack-menu svg { justify-self: center; }
+.clack-menu button > span:not(.clack-dots) { transform: translateY(0.12em); }
+
+.clack-dots { display: flex; justify-content: center; gap: 3px; }
+.clack-dots i { width: 6px; height: 6px; border-radius: 50%; background: #7fa25c; }
+.clack-dots i:nth-child(2) { background: #ff8f3d; }
+.clack-dots i:nth-child(3) { background: #ff4257; }
+
+.clack-switch {
+    position: relative;
+    height: 26px;
+    border-radius: 99px;
+    background: rgba(59, 32, 55, 0.24);
+    box-shadow: inset 0 1px 3px rgba(40, 16, 38, 0.3);
+    transition: background-color 0.25s;
+}
+
+.clack-switch::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(40, 16, 38, 0.45);
+    transition: transform 0.34s cubic-bezier(0.34, 1.5, 0.64, 1), width 0.16s, background-color 0.25s, box-shadow 0.25s;
+}
+
+[aria-checked='true'] > .clack-switch { background: #e8752f; }
+[aria-checked='true'] > .clack-switch::before { transform: translateX(20px); background: #fff3e6; box-shadow: 0 0 10px #ffd0a8, 0 1px 4px rgba(40, 16, 38, 0.45); }
+.clack-menu button:active > .clack-switch::before { width: 25px; } /* the knob stretches while it is pressed */
+.clack-menu button[aria-checked='true']:active > .clack-switch::before { transform: translateX(15px); }
+
+html[data-clack='night'] .clack-menu { background: #654a61; box-shadow: inset 0 0 0 1px rgba(255, 220, 235, 0.18), 0 10px 30px rgba(0, 0, 0, 0.5); }
+html[data-clack='night'] .clack-menu [aria-checked='false'] > .clack-switch { background: rgba(20, 8, 18, 0.45); }
+
+@media (hover: hover) and (pointer: fine) {
+    .clack-pill button:hover { background: rgba(59, 32, 55, 0.08); }
+
+    /* while typing, everything but the machine and the clock steps back; moving the mouse brings it all back */
+    html[data-clack-calm] .clack { cursor: none; }
+    html[data-clack-calm] .clack-pill { opacity: 0; pointer-events: none; }
+    html[data-clack-calm] #root > .fixed { opacity: 0.25; }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .clack-hint span { display: none; }
+    .clack-hint span + span { display: inline; }
+}
+
+@media (max-width: 359px) {
+    .clack-pill > button,
+    .clack-lamp > button { width: 40px; height: 40px; }
+    .clack-pill hr { margin-inline: 2px; }
+}
+
+/* same side margins as the rest of the site */
+@media (min-width: 640px) {
+    .clack-stage { --lid: 64px; margin-inline: 8%; }
+}
+
+@media (min-width: 768px) {
+    .clack-stage { margin-inline: 15%; }
+}
+
+/* --- the shared header and footer, only while this page is open --------------------------------------------------- */
+
+.clack + * { display: none; } /* the footer, which comes right after the page */
+
+html[data-clack] #root > .fixed {
+    background: #fff;
+    transition: opacity 0.2s;
+}
+
+html[data-clack] #root > .fixed > .bg-white { background: transparent; }
+html[data-clack] #root > .fixed .border-neutral-200 { border-color: transparent; } /* its frame lines would cut across the page */
+
+html[data-clack='night'] {
+    --nav-active: #fff;
+    --color-white: #0f0b12;
+    --color-neutral-200: #2a2130;
+    --color-neutral-400: #8d8292;
+    --color-neutral-700: #e9dfe8;
+    --color-zinc-950: #f3e9f1;
+    background: #0f0b12;
+}
+
+html[data-clack='night'] #root > .fixed { background: #0f0b12; }
+html[data-clack-sky][data-clack='night'] #root > .fixed { animation: clack-header-dusk 0.38s linear; }
+html[data-clack-sky][data-clack='day'] #root > .fixed { animation: clack-header-dawn 0.56s linear; }
+
+@keyframes clack-header-dusk {
+    0% { background: #fff; }
+    40% { background: #85789c; }
+    70% { background: #463a5d; }
+    100% { background: #0f0b12; }
+}
+
+@keyframes clack-header-dawn {
+    0% { background: #0f0b12; }
+    40% { background: #5b4a7c; }
+    72% { background: #b9aec8; }
+    100% { background: #fff; }
+}
+
+/* the phone menu opens over the page and keeps its own light colours */
+html[data-clack='night'] .menu_par {
+    --color-white: #fff;
+    --color-zinc-950: oklch(14.1% 0.005 285.823);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clack *,
+    .clack *::before,
+    html[data-clack] #root > .fixed {
+        animation: none !important;
+        transition: none !important;
+    }
+}
