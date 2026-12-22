@@ -97,11 +97,11 @@ The words still to type are printed twice: in plum above the light, which reads 
 
 ## Day and night
 
-`useClack.tsx` sets `data-clack` on `<html>` to `day` or `night` while the page is open, and removes it on the way out. Everything dark depends on that attribute, so no other page can turn dark. At night `clack.css` gives Tailwind's colour variables other values on `<html>`. That recolours the shared header and footer without editing them. The phone menu gets its light values back.
+`useClack.tsx` sets `data-clack` on `<html>` to `day` or `night` while the page is open, and removes it on the way out. Everything dark depends on that attribute, so no other page can turn dark. At night `clack.css` gives Tailwind's colour variables other values on `<html>`. That recolours the shared header without editing it. The phone menu gets its light values back.
 
 Two more attributes come and go: `data-clack-sky` plays dusk or dawn once per switch, and `data-clack-calm` fades the header and the buttons while typing with a mouse at hand.
 
-The frame lines of the header and footer are hidden on this page, because they cut across it.
+The footer is hidden on this page, and so are the frame lines of the header, because they cut across it.
 
 ## Phones
 

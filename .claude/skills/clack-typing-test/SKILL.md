@@ -52,7 +52,7 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 | Closing the lights menu starts a new test | the click listener in `components/LampMenu.tsx` |
 | Another page is dark, or the header stays dark | the clean-up in `useNight` in `useClack.tsx` |
 | `Invalid array length` after leaving the page | The session must start and end in a layout effect (`useClack.tsx`). Otherwise its size observer still sees the paper after it is removed. |
-| Header or footer colours wrong at night | the `--color-…` list near the end of `clack.css`. A Tailwind colour newly used in the header needs a line there. |
+| Header colours wrong at night | the `--color-…` list near the end of `clack.css`. A Tailwind colour newly used in the header needs a line there. |
 | The phone menu is dark at night | the `.menu_par` rule below that list |
 | Stutter while typing | new React state in a `session.ts` listener, or `machine.ts` changing something other than `transform` and `opacity`. Run the `smoothness` check. |
 | A hitch at the first key | `open` in `sound.ts` must run after the page loads, not at the first key |

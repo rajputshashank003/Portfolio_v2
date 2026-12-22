@@ -259,13 +259,18 @@ const checks = {
         `);
         await page.go('/portfolio');
         await page.store('lamp', 'on');
+        const footer = () => page.run(`return document.body.innerText.includes('Built by rajputshashank')`);
         const before = await header();
+        const footerBefore = await footer();
         await page.run(`${item('clack')}.click()`);
         await sleep(900);
         check(await page.phase() === 'ready' && await header() !== before, 'the menu entry opens it, and the header follows the night');
+        const scrolls = await page.run('return document.documentElement.scrollHeight > innerHeight');
+        check(footerBefore && !(await footer()) && !scrolls, 'the footer is gone here, and the page does not scroll');
         await page.key((await page.upcoming())[0][0]);
         await page.run(`${item('portfolio')}.click()`);
         await sleep(900);
+        check(await footer(), 'the footer is back on the other pages');
         check(await header() === before, 'every colour of the header is back afterwards');
         for (let i = 0; i < 12; i += 1) { // a session that ends too late only goes wrong now and then
             await page.run(`${item('clack')}.click()`);

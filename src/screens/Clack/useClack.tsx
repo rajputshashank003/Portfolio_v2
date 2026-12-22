@@ -18,7 +18,7 @@ const remember = (name: string, value: string) => {
     }
 };
 
-// Day and night are set on <html>, so the shared header and footer can follow. Leaving the page removes every trace.
+// Day and night are set on <html>, so the shared header can follow. Leaving the page removes every trace.
 const useNight = (lamp: boolean) => {
     const opening = useRef(true);
 

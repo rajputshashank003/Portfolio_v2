@@ -644,13 +644,15 @@ html[data-clack='night'] .clack-menu [aria-checked='false'] > .clack-switch { ba
 
 /* --- the shared header and footer, only while this page is open --------------------------------------------------- */
 
+.clack + * { display: none; } /* the footer, which comes right after the page */
+
 html[data-clack] #root > .fixed {
     background: #fff;
     transition: opacity 0.2s;
 }
 
 html[data-clack] #root > .fixed > .bg-white { background: transparent; }
-html[data-clack] #root .border-neutral-200 { border-color: transparent; } /* their frame lines would cut across the page */
+html[data-clack] #root > .fixed .border-neutral-200 { border-color: transparent; } /* its frame lines would cut across the page */
 
 html[data-clack='night'] {
     --nav-active: #fff;
@@ -658,8 +660,6 @@ html[data-clack='night'] {
     --color-neutral-200: #2a2130;
     --color-neutral-400: #8d8292;
     --color-neutral-700: #e9dfe8;
-    --color-zinc-400: #857a8a;
-    --color-zinc-500: #a599aa;
     --color-zinc-950: #f3e9f1;
     background: #0f0b12;
 }
