@@ -1,0 +1,434 @@
+/* The Clack launch on the home page: a small working copy of the machine on /clack.
+   The paper colours come from clack.css ([data-clack-paper] sets --paper, --deep, --body and the rest), so this
+   paper and the one on /clack always match. Every size is a multiple of --c, one letter's width, set from the box. */
+
+.ct {
+    --c: 14px;
+    --rod: calc(var(--c) * 15); /* set from the box's height: 5.6 cells above its bottom */
+    --lid: calc(var(--c) * 1.6);
+    --ink: color-mix(in srgb, var(--deep) 56%, #000);
+    --ghost: color-mix(in srgb, var(--deep) 40%, transparent);
+    --bad: #c81a39;
+    position: relative;
+    height: 100%;
+    min-height: calc(var(--c) * 20.6);
+    overflow: hidden;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    cursor: text;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* stacked on a phone, the paper gets more height of its own */
+@media (max-width: 767px) {
+    .ct { min-height: calc(var(--c) * 23.5); }
+}
+
+/* the paper is chosen on the section, so the teaser, the "new" label and the samples all change together */
+.ct-scope { transition: --paper 0.3s, --paper-top 0.3s; }
+
+.ct[data-night] {
+    --ink: color-mix(in srgb, var(--deep) 35%, #000);
+    --ghost: color-mix(in srgb, var(--paper) 34%, transparent);
+    --bad: #d81c3b;
+}
+
+.ct:focus-within { outline: none; }
+
+/* --- paper ---------------------------------------------------------------------------------------------------------- */
+
+.ct-paper {
+    position: absolute;
+    inset: var(--lid) 0 0;
+    border-radius: 12.7% 12.7% 0 0 / min(46%, 210px) min(46%, 210px) 0 0;
+    overflow: hidden;
+}
+
+.ct-day,
+.ct-dusk,
+.ct-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ct-day { background: linear-gradient(var(--paper-top), var(--paper) 46%); }
+.ct-dusk { background: linear-gradient(var(--night-top), var(--night) 34%); opacity: 0; transition: opacity 0.42s ease-out 0.1s; }
+.ct[data-night] .ct-dusk { opacity: 1; transition: opacity 0.27s ease-in-out 0.07s; }
+
+.ct-grain {
+    opacity: 0.75;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .2 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)' opacity='.35'/%3E%3Cg fill='%23321a30' opacity='.55'%3E%3Ccircle cx='33' cy='70' r='1.1'/%3E%3Ccircle cx='140' cy='32' r='.8'/%3E%3Cellipse cx='214' cy='148' rx='1.8' ry='.8' transform='rotate(24 214 148)'/%3E%3Ccircle cx='322' cy='81' r='1.2'/%3E%3Cellipse cx='381' cy='212' rx='1.7' ry='.7' transform='rotate(-30 381 212)'/%3E%3Ccircle cx='72' cy='262' r='.9'/%3E%3Ccircle cx='166' cy='331' r='1.3'/%3E%3Ccircle cx='268' cy='292' r='.7'/%3E%3Cellipse cx='348' cy='362' rx='1.5' ry='.7'/%3E%3Ccircle cx='19' cy='391' r='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* --- the lamp, as on /clack: under the ink, so letters stay black ------------------------------------------------------ */
+
+.ct-beam {
+    position: absolute;
+    left: 0;
+    top: calc(var(--rod) - var(--lid) - var(--c) * 0.94);
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.ct-beam i {
+    --cone: conic-gradient(
+        from -57deg at 50% calc(100% + var(--c) * 1.2),
+        transparent 0, rgba(0, 0, 0, 0.03) 2.5deg, rgba(0, 0, 0, 0.17) 5deg, rgba(0, 0, 0, 0.4) 7.5deg, rgba(0, 0, 0, 0.68) 10deg, rgba(0, 0, 0, 0.85) 12deg,
+        #000 16deg 98deg,
+        rgba(0, 0, 0, 0.85) 102deg, rgba(0, 0, 0, 0.68) 104deg, rgba(0, 0, 0, 0.4) 106.5deg, rgba(0, 0, 0, 0.17) 109deg, rgba(0, 0, 0, 0.03) 111.5deg, transparent 114deg
+    );
+    position: absolute;
+    left: calc(var(--c) * -42.5);
+    bottom: 0;
+    width: calc(var(--c) * 85);
+    height: calc(var(--c) * 25);
+    background: radial-gradient(
+        ellipse 50% 100% at 50% 100%,
+        rgb(var(--light)) 20%, rgba(var(--light), 0.92) 26%, rgba(var(--light), 0.78) 32%, rgba(var(--light), 0.62) 40%, rgba(var(--light), 0.45) 48%, rgba(var(--light), 0.35) 52%,
+        rgba(var(--light), 0.27) 56%, rgba(var(--light), 0.165) 64%, rgba(var(--light), 0.095) 72%, rgba(var(--light), 0.05) 80%, rgba(var(--light), 0.02) 88%, rgba(var(--light), 0) 100%
+    );
+    -webkit-mask-image: var(--cone);
+    mask-image: var(--cone);
+    transform: scale(0.12);
+    transform-origin: 50% 104.8%;
+    opacity: 0;
+    transition: opacity 0.12s ease-in, transform 0.16s ease-in;
+}
+
+/* nightfall first, a beat of darkness, then the lamp grows out of the carriage */
+.ct[data-night] .ct-beam i {
+    transform: none;
+    opacity: 1;
+    transition: opacity 0.09s linear 0.44s, transform 0.3s cubic-bezier(0.25, 0.7, 0.35, 1) 0.44s;
+}
+
+.ct[data-night][data-phase='done'] .ct-beam i { transform: scale(2.4, 1.2); transition: transform 0.4s ease-out; }
+
+/* --- type ----------------------------------------------------------------------------------------------------------- */
+
+.ct-text {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--rod);
+    overflow: hidden;
+    font-size: calc(var(--c) * 1.667);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.ct-line {
+    position: absolute;
+    bottom: calc(var(--c) * 3.48);
+    display: flex;
+    white-space: pre;
+    transition: transform 0.17s cubic-bezier(0.3, 0.1, 0.25, 1), opacity 0.17s;
+}
+
+.ct-line span {
+    position: relative;
+    width: var(--c);
+    height: 1em;
+    text-align: center;
+    color: var(--ghost);
+}
+
+.ct-line [data-state='hit'] {
+    color: var(--ink);
+    opacity: var(--press);
+    transform: translateY(var(--drop)) rotate(var(--lean));
+    animation: ct-print 0.07s ease-out;
+}
+
+.ct-line [data-state='bad'] {
+    color: var(--bad);
+    transform: rotate(var(--lean));
+    animation: ct-print 0.07s ease-out;
+}
+
+@keyframes ct-print {
+    from { opacity: 0.2; transform: translateY(calc(var(--c) * 0.12)); }
+}
+
+/* where the next letter lands */
+.ct-caret {
+    position: absolute;
+    left: calc(var(--c) * -0.475);
+    top: calc(var(--rod) - var(--c) * 3.5);
+    width: calc(var(--c) * 0.95);
+    height: max(2px, calc(var(--c) * 0.12));
+    background: #d0405a;
+    animation: ct-blink 0.868s step-end infinite;
+    transition: transform 0.11s cubic-bezier(0.3, 0.1, 0.25, 1);
+}
+
+.ct[data-phase='typing'] .ct-caret,
+.ct[data-phase='demo'] .ct-caret { animation: none; }
+.ct[data-phase='done'] .ct-caret { visibility: hidden; }
+
+@keyframes ct-blink {
+    50% { opacity: 0; }
+}
+
+/* --- rod and carriage ----------------------------------------------------------------------------------------------- */
+
+.ct-rod {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--rod);
+    height: calc(var(--c) * 1.5);
+    background: linear-gradient(#1a1320, #2a2132 14%, #8f86a2 34%, #5b5269 46%, #3b3347 62%, #0d0812 88%, #050307);
+    box-shadow: 0 calc(var(--c) * 0.35) calc(var(--c) * 0.7) rgba(40, 16, 38, 0.32);
+}
+
+.ct-rod::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#040305, #0b090e 18%, #2c2c44 36%, #15121c 52%, #08060a 80%, #000);
+    opacity: 0;
+    transition: opacity 0.42s 0.1s;
+}
+
+.ct[data-night] .ct-rod::before { opacity: 1; transition: opacity 0.27s 0.07s; }
+
+.ct-rod i {
+    position: absolute;
+    inset-block: calc(var(--c) * -0.35);
+    left: calc(var(--c) * 0.4);
+    width: calc(var(--c) * 1.35);
+    border-radius: 2px;
+    background: linear-gradient(#1b1422, #2c2435 30%, #1a1320 60%, #07040a);
+}
+
+.ct-rod i + i { left: auto; right: calc(var(--c) * 0.4); }
+
+.ct-carriage {
+    position: absolute;
+    left: calc(var(--c) * -4.1);
+    top: calc(var(--rod) - var(--c));
+    width: calc(var(--c) * 8.2);
+    height: calc(var(--c) * 3.5);
+    pointer-events: none;
+}
+
+/* the carriage and the lamp move together: quick while typing, a long glide on a new line */
+.ct-carriage,
+.ct-beam {
+    transition: transform 0.11s cubic-bezier(0.3, 0.1, 0.25, 1);
+}
+
+.ct[data-return] :is(.ct-carriage, .ct-beam, .ct-caret) { transition-duration: 0.36s; transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+
+.ct-body {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--c) * 1.7);
+    background: var(--body);
+    box-shadow:
+        inset 0 calc(var(--c) * 0.08) 0 rgba(255, 255, 255, 0.4),
+        inset 0 calc(var(--c) * -0.16) calc(var(--c) * 0.3) var(--body-edge),
+        0 calc(var(--c) * 0.5) calc(var(--c) * 0.9) rgba(60, 24, 56, 0.35),
+        0 0 0 0.5px rgba(90, 40, 84, 0.3);
+    transition: background-color 0.13s, box-shadow 0.13s;
+}
+
+.ct[data-night] .ct-body {
+    --body-edge: color-mix(in srgb, var(--night-body) 74%, #000);
+    background: var(--night-body);
+    box-shadow:
+        inset 0 calc(var(--c) * 0.08) 0 rgba(255, 255, 255, 0.07),
+        inset 0 calc(var(--c) * -0.16) calc(var(--c) * 0.3) var(--body-edge),
+        0 calc(var(--c) * 0.4) calc(var(--c) * 0.8) rgba(0, 0, 0, 0.45),
+        0 0 0 0.5px rgba(0, 0, 0, 0.3);
+}
+
+.ct-slot {
+    position: absolute;
+    top: calc(var(--c) * -0.06);
+    left: calc(50% - var(--c) * 0.85);
+    width: calc(var(--c) * 1.7);
+    height: calc(var(--c) * 0.26);
+    border-radius: 99px;
+    background: #1c0f1b;
+    transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+.ct[data-night] .ct-slot { background: #ffd9c4; box-shadow: 0 0 calc(var(--c) * 0.7) #ffb9a6; transition-delay: 0.4s; }
+
+.ct-light {
+    position: absolute;
+    top: calc(50% - var(--c) * 0.27);
+    left: calc(var(--c) * 0.96);
+    width: calc(var(--c) * 0.54);
+    height: calc(var(--c) * 0.54);
+    border-radius: 50%;
+    background: #7fa25c;
+    transition: background-color 0.09s;
+}
+
+.ct-light:nth-of-type(3) { left: calc(var(--c) * 1.92); background: #220d20; }
+.ct-light:nth-of-type(4) { left: calc(var(--c) * 2.88); background: #7d4a5c; }
+.ct[data-night] .ct-light { background: #a6d07a; }
+.ct[data-night] .ct-light:nth-of-type(3) { background: #ff8f3d; }
+.ct[data-night] .ct-light:nth-of-type(4) { background: #1c121e; }
+.ct .ct-light[data-part='busy'][data-on] { background: #e8752f; }
+.ct .ct-light[data-part='oops'][data-on] { background: #ff3b4e; box-shadow: 0 0 calc(var(--c) * 0.5) #ff3b4e; }
+
+.ct-arm {
+    position: absolute;
+    top: calc(var(--c) * -2.12);
+    left: calc(50% - var(--c) * 0.775);
+    width: calc(var(--c) * 1.55);
+    height: calc(var(--c) * 5);
+    transform-origin: 50% 100%;
+}
+
+.ct-arm[data-strike] { animation: ct-strike 0.09s cubic-bezier(0.2, 0.7, 0.3, 1); }
+
+@keyframes ct-strike {
+    35% { transform: translateY(calc(var(--c) * -0.45)) scaleY(1.04); }
+}
+
+.ct-arm i {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--c) * 0.42);
+    background: linear-gradient(#1c0f1b 26%, transparent 26% 48%, #1c0f1b 48%);
+}
+
+.ct-arm i + i {
+    inset: calc(var(--c) * 0.42) calc(50% - var(--c) * 0.2) 0;
+    height: auto;
+    background: linear-gradient(90deg, rgba(90, 60, 90, 0.6), rgba(255, 255, 255, 0.35) 45%, rgba(90, 60, 90, 0.55));
+}
+
+.ct[data-night] .ct-arm i { background: #0d070d; }
+.ct[data-night] .ct-arm i + i { background: linear-gradient(90deg, #120a12, #3a2a38 50%, #120a12); }
+
+/* --- words around the machine --------------------------------------------------------------------------------------- */
+
+.ct-hint {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--rod) + var(--c) * 3.1);
+    text-align: center;
+    font-size: max(13px, calc(var(--c) * 1.02));
+    color: color-mix(in srgb, var(--deep) 70%, transparent);
+    white-space: nowrap;
+}
+
+.ct[data-night] .ct-hint { color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.ct-hint a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; pointer-events: auto; }
+.ct-hint b { font-weight: inherit; color: var(--ink); }
+.ct[data-night] .ct-hint b { color: #fff3e6; }
+
+/* the keyboard and the touch screen are asked differently */
+.ct-hint .ct-touch { display: none; }
+@media (hover: none), (pointer: coarse) {
+    .ct-hint .ct-keys { display: none; }
+    .ct-hint .ct-touch { display: inline; }
+}
+
+.ct-sound {
+    position: absolute;
+    top: calc(var(--lid) + var(--c) * 0.9);
+    right: calc(var(--c) * 1.6);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 99px;
+    color: var(--ink);
+    opacity: 0.6;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+
+.ct-sound:hover { opacity: 1; background: color-mix(in srgb, var(--deep) 8%, transparent); }
+.ct[data-night] .ct-sound { color: var(--paper); }
+.ct-sound:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; opacity: 1; }
+
+/* the field that takes the keys: present, so phones open their keyboard, and out of sight */
+.ct-field {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    border: 0;
+    padding: 0;
+    font-size: 16px; /* under 16px, iOS zooms the page when it gets focus */
+    pointer-events: none;
+}
+
+.ct:has(.ct-field:focus-visible) .ct-paper { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--deep) 30%, transparent); }
+
+/* --- the controls beside it ----------------------------------------------------------------------------------------- */
+
+.ct-new {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 99px;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--deep);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep) 14%, transparent);
+}
+
+.ct-sheet {
+    position: relative;
+    width: 20px;
+    height: 24px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(var(--paper-top), var(--paper) 60%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep) 18%, transparent);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.ct-sheet:hover { transform: translateY(-2px); }
+.ct-sheet[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #e8752f; }
+.ct-sheet:focus-visible { outline: 2px solid #18181b; outline-offset: 3px; }
+
+.ct-switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    border-radius: 99px;
+    background: #d4d4d8;
+    box-shadow: inset 0 1px 3px rgba(40, 16, 38, 0.22);
+    transition: background-color 0.25s;
+}
+
+.ct-switch::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(40, 16, 38, 0.4);
+    transition: transform 0.34s cubic-bezier(0.34, 1.5, 0.64, 1), width 0.16s, background-color 0.25s, box-shadow 0.25s;
+}
+
+[aria-checked='true'] > .ct-switch { background: #e8752f; }
+[aria-checked='true'] > .ct-switch::before { transform: translateX(16px); background: #fff3e6; box-shadow: 0 0 10px #ffd0a8, 0 1px 4px rgba(40, 16, 38, 0.4); }
+.ct-toggle:active > .ct-switch::before { width: 23px; }
+.ct-toggle[aria-checked='true']:active > .ct-switch::before { transform: translateX(11px); }
+.ct-toggle:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ct *,
+    .ct *::before,
+    .ct *::after { animation: none !important; transition: none !important; }
+}

@@ -11,9 +11,11 @@ interface SmMenuProps {
     onClose: () => void;
     menuOpen: boolean;
     setMenuOpen: (open: boolean) => void;
+    /** Clack has not been opened yet: its item says it is new. */
+    clackIsNew?: boolean;
 }
 
-const SmMenu = ({ onClose, menuOpen, setMenuOpen }: SmMenuProps) => {
+const SmMenu = ({ onClose, menuOpen, setMenuOpen, clackIsNew = false }: SmMenuProps) => {
     const isFirstRender = useRef(true);
     const optionsContainer = useRef<HTMLDivElement | null>(null);
 
@@ -77,6 +79,11 @@ const SmMenu = ({ onClose, menuOpen, setMenuOpen }: SmMenuProps) => {
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon icon-tabler icons-tabler-outline icon-tabler-keyboard"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z" /><path d="M6 10l0 .01" /><path d="M10 10l0 .01" /><path d="M14 10l0 .01" /><path d="M18 10l0 .01" /><path d="M6 14l0 .01" /><path d="M18 14l0 .01" /><path d="M10 14l4 .01" /></svg>
                     </div>
                     <span>Clack</span>
+                    {clackIsNew && (
+                        <span className='rounded-full bg-[#efcbe4] px-[8px] py-[1px] text-[12px] leading-[18px] text-[#3b2037]' style={{ fontFamily: "'Special Elite', 'Courier New', monospace" }}>
+                            new
+                        </span>
+                    )}
                 </div>
             )
         },

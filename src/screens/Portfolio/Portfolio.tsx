@@ -10,6 +10,7 @@ import PortfolioContext from "./context"
 import usePortfolio from "./usePortfolio"
 import TechStack from "./Components/TechStack";
 import Contact from "./Components/Contact";
+import ClackLaunch from "./Components/ClackLaunch";
 // import RedCarModel from "./Components/RedCarModel";
 
 const PortfolioContent = () => {
@@ -31,6 +32,8 @@ const PortfolioContent = () => {
         <>
             <LineGap />
             <Profile />
+            <LineGap />
+            <ClackLaunch />
             <LineGap />
             <ProfileLinks />
             <LineGap />
