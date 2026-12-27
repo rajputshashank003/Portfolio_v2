@@ -1,6 +1,6 @@
 # Clack, the typewriter speed test
 
-A typing speed test at `/clack` that looks, moves and sounds like a typewriter. A lamp on its carriage turns the page from day to night, on this page only.
+A typing speed test at `/clack` that looks, moves and sounds like a typewriter. A lamp on its carriage turns the page from day to night, and the rest of the site with it.
 
 ![Clack by day on pink paper, by night on mint paper with its settings menu open, and on a phone with the paper colours](preview.jpg)
 
@@ -11,7 +11,7 @@ This file holds what was found out while building it, so nobody has to find it o
 | File | What it does |
 |---|---|
 | `Clack.tsx` | The page. `CONTROLS` at the top picks what stands to the right of the times: `v1` is a sound and a plain lamp button, `v2` a sound button and a lights menu, `v3` (in use) one settings menu for everything. |
-| `useClack.tsx` | React state, the remembered choices (`clack-lamp`, `clack-blink`, `clack-sound`, `clack-limit`, `clack-paper`, `clack-tint`, `clack-punctuation` and `clack-numbers` in localStorage), and day or night and the paper on `<html>`. |
+| `useClack.tsx` | React state, the remembered choices (`clack-blink`, `clack-sound`, `clack-limit`, `clack-paper`, `clack-tint`, `clack-punctuation` and `clack-numbers` in localStorage), and day or night (from `src/theme`) and the paper on `<html>`. |
 | `session.ts` | One typing session: reads the text field, keeps the time, handles focus and phone keyboards, and drives the machine and the sounds. |
 | `engine.ts` | The typing rules and the scoring. No React and no DOM, so Node can check it alone. |
 | `machine.ts` | Moves the paper, carriage, hammer, lamp and lights. |
@@ -21,12 +21,13 @@ This file holds what was found out while building it, so nobody has to find it o
 | `clack.css` | All styles, the papers, the night colours, and the header and footer while this page is open. |
 | `components/` | The still parts: `Machine`, `Report` (the results), `Controls` (the button row), `SettingsMenu` (v3), `LampMenu` (v1 and v2), and `SwitchRow` and `usePopup`, which the menus share. |
 
-Four shared files know about the page:
+Shared files that know about the page:
 
 - `src/components/ScreenRoutes.tsx` has the route.
 - `src/components/utils.tsx` has `clack` in `ScreensOptions`, which makes the header entry and its link.
 - `src/components/SmMenu.tsx` has the entry in the phone menu.
-- `src/components/Header.tsx` takes the colour of the active entry from `--nav-active`, black when unset, so it can turn white at night.
+- `src/components/Header.tsx` takes the colour of the active entry from `--nav-active`, which is set only here. Other pages use `--color-black`.
+- `src/theme` leaves the moving light and the light on the mouse away here, and the switch in the header does not take the focus from the typing.
 
 ## What happens when a key is pressed
 
@@ -99,13 +100,13 @@ The words still to type are printed twice: in plum above the light, which reads 
 
 ## Day and night
 
-`useClack.tsx` sets `data-clack` on `<html>` to `day` or `night` while the page is open, and removes it on the way out. Everything dark depends on that attribute, so no other page can turn dark. At night `clack.css` gives Tailwind's colour variables other values on `<html>`. That recolours the shared header without editing it. The phone menu gets its light values back.
+Day and night belong to the whole site (`src/theme`): the lamp here, the switch in the header and the lamp on the home page are one. `useClack.tsx` repeats the theme as `data-clack` on `<html>`, `day` or `night`, while the page is open, and removes it on the way out. This page plays its own dusk and dawn, so the site's moving light stays away. While printing it is always `day`, or light text would land on white paper. At night `clack.css` gives Tailwind's colour variables values that suit the paper. They win over the site's night values because they are in no CSS layer.
 
 Two more attributes come and go: `data-clack-sky` plays dusk or dawn once per switch, and `data-clack-calm` fades the header and the buttons while typing with a mouse at hand.
 
 The footer is hidden on this page, and so are the frame lines of the header, because they cut across it.
 
-Without a background of its own the page is see-through: a browser that is dark behind its pages then shows black around the paper by day. So `html[data-clack]` always has one, `--page`. The site's other pages set none; that was left alone.
+`html[data-clack]` has a background of its own, `--page`, because the tint and the night colour it. The other pages get theirs from `src/theme/theme.css`.
 
 ## Settings
 
@@ -133,7 +134,7 @@ Opening the sound output blocks the page for about 90 ms. That happens 0.3 secon
 
 ## What was checked
 
-On 23 December 2026, on a production build:
+On 23 December 2026, on a production build. The two scripts passed again on 27 December, when the lamp became the whole site's:
 
 - Both scripts of the skill pass. They cover the rules, a whole run, mistakes, the settings menu, the papers, a phone keyboard that composes and corrects, leaving the page, and smoothness.
 - Typing at about 140 wpm, at night with blinking lights, stayed smooth with the processor slowed 4 times (laptop) and 6 times (phone): at most 1 late frame in 400.

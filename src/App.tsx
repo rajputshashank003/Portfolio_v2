@@ -2,6 +2,7 @@ import { BrowserRouter } from "react-router-dom"
 import ScreenRoutes from "./components/ScreenRoutes"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
+import PointerLight from "./components/PointerLight"
 import { Analytics } from '@vercel/analytics/react';
 
 const App = () => {
@@ -17,6 +18,7 @@ const App = () => {
                     <ScreenRoutes />
                     <Footer />
                 </div>
+                <PointerLight />
             </BrowserRouter>
         </>
     )

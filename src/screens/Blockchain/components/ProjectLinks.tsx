@@ -22,10 +22,10 @@ const BlockchainProjectsLinks = () => {
         >
             <div className="flex items-center gap-[12px]">
                 {is_npm
-                    ? <div className="w-12 h-12 flex items-center justify-center bg-zinc-950 rounded-[12px] overflow-hidden ">
+                    ? <div className="w-12 h-12 flex items-center justify-center bg-tile rounded-[12px] overflow-hidden thumb">
                         {s.icon}
                     </div>
-                    : <img src={`/componentImages/${s.img}`} className="w-12 h-12 rounded-[12px] object-cover" />
+                    : <img src={`/componentImages/${s.img}`} className="w-12 h-12 rounded-[12px] object-cover thumb" />
                 }
                 <div className="font-medium text-[16px]">{s.title}</div>
             </div>

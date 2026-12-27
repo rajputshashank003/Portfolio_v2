@@ -1,6 +1,6 @@
 ---
 name: clack-typing-test
-description: Maintain Clack, the typewriter typing speed test at /clack in this portfolio (src/screens/Clack). Use when fixing a bug on that page, changing its look, paper colours, settings menu, lamp, night mode, blinking lights, sounds, words, time limits or scoring, or when a change to the shared header, footer, phone menu, routes or Tailwind colours could affect it.
+description: Maintain Clack, the typewriter typing speed test at /clack in this portfolio (src/screens/Clack). Use when fixing a bug on that page, changing its look, paper colours, settings menu, lamp, blinking lights, sounds, words, time limits or scoring, or when a change to the shared header, footer, phone menu, or routes could affect it. For day and night on the rest of the site use dark-mode.
 ---
 
 # Clack typing test
@@ -21,7 +21,7 @@ Then open `http://localhost:5173/clack`. Plain `npm ci` fails, because the lock 
 ```bash
 npx tsc -b && npx eslint src/screens/Clack
 node .agents/skills/clack-typing-test/scripts/check-rules.mjs
-npm run build && npm run preview
+npm run build && npm run preview -- --strictPort
 node .agents/skills/clack-typing-test/scripts/check-page.mjs
 ```
 
@@ -33,7 +33,7 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 
 ## Rules that must hold
 
-1. **Night stays on this page.** Every rule in `clack.css` starts with `.clack` or `html[data-clack…]`, and `useClack.tsx` removes those attributes on the way out. The site has no other dark mode, and its owner does not want one.
+1. **Clack's styles stay on this page.** Every rule in `clack.css` starts with `.clack` or `html[data-clack…]`, and `useClack.tsx` removes those attributes on the way out. Day and night themselves belong to the whole site: they come from `src/theme`, which has its own skill, `dark-mode`.
 2. **A key press does not render React.** `session.ts` tells React only about the phase, the seconds left, the result, focus and caps lock.
 3. **Only `transform` and `opacity` move** while someone types.
 4. **Read the text field, not key codes.** Phone keyboards do not send usable ones.
@@ -51,12 +51,12 @@ The scripts cannot judge looks or sound. Also look at the page at 1440 × 900, 3
 | Results vanish as soon as they appear on a phone | `justDone` in `session.ts` |
 | Closing a menu starts a new test | the click listener in `components/usePopup.tsx` |
 | The settings menu is cut off or has the wrong height | `--tall`, which `components/SettingsMenu.tsx` measures from the view that shows |
-| Black or see-through around the paper by day | the background of `html[data-clack]` in `clack.css`. The site itself sets none. |
+| Black or see-through around the paper by day | the background of `html[data-clack]` in `clack.css`, which covers the site's own |
 | A paper has a wrong or missing colour | its block at the top of `clack.css`; each needs all nine values |
-| Another page is dark, or the header stays dark | the clean-up in `useNight` in `useClack.tsx` |
+| Another page or its header has Clack's colours | the clean-up in `useNight` in `useClack.tsx` |
+| The lamp and the switch in the header disagree | both must read `useTheme()` and call `toggleTheme()` from `src/theme/theme.ts` |
 | `Invalid array length` after leaving the page | The session must start and end in a layout effect (`useClack.tsx`). Otherwise its size observer still sees the paper after it is removed. |
-| Header colours wrong at night | the `--color-…` list near the end of `clack.css`. A Tailwind colour newly used in the header needs a line there. |
-| The phone menu is dark at night | the `.menu_par` rule below that list |
+| Header colours wrong at night | the `--color-…` list near the end of `clack.css`. A colour that is not in it has the site's night value. |
 | Stutter while typing | new React state in a `session.ts` listener, or `machine.ts` changing something other than `transform` and `opacity`. Run the `smoothness` check. |
 | A hitch at the first key | `open` in `sound.ts` must run after the page loads, not at the first key |
 | No sound | `clack-sound` in localStorage, then whether `wake` in `sound.ts` runs on a tap or key press |

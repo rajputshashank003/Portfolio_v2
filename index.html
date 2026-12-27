@@ -15,7 +15,17 @@ Solved over 750+ Data Structures & Algorithms problems on platform LeetCode, ach
     <meta name="keywords"
         content="Shashank Rajput, Full Stack Developer, Go(Golang), PostgreSQL, MERN Stack, React Developer, Node.js, MongoDB, JavaScript, Web Developer Portfolio" />
     <meta name="author" content="Shashank Rajput" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+        // Day or night, before the first paint. The rest is in src/theme/theme.ts.
+        (() => {
+            let theme;
+            try { theme = localStorage.getItem('theme'); } catch {}
+            if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.dataset.theme = theme;
+            if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0a0a0c';
+        })();
+    </script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />

@@ -9,6 +9,7 @@
     --ink: color-mix(in srgb, var(--deep) 56%, #000);
     --ghost: color-mix(in srgb, var(--deep) 40%, transparent);
     --bad: #c81a39;
+    --dark: 0.44s; /* from nightfall until the lamp comes on */
     position: relative;
     height: 100%;
     min-height: calc(var(--c) * 20.6);
@@ -29,10 +30,17 @@
 /* the paper is chosen on the section, so the teaser, the "new" label and the samples all change together */
 .ct-scope { transition: --paper 0.3s, --paper-top 0.3s; }
 
+@property --lamp {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+}
+
 .ct[data-night] {
     --ink: color-mix(in srgb, var(--deep) 35%, #000);
-    --ghost: color-mix(in srgb, var(--paper) 34%, transparent);
     --bad: #d81c3b;
+    --lamp: 100%;
+    transition: --lamp 0s var(--dark);
 }
 
 .ct:focus-within { outline: none; }
@@ -57,6 +65,7 @@
 .ct-day { background: linear-gradient(var(--paper-top), var(--paper) 46%); }
 .ct-dusk { background: linear-gradient(var(--night-top), var(--night) 34%); opacity: 0; transition: opacity 0.42s ease-out 0.1s; }
 .ct[data-night] .ct-dusk { opacity: 1; transition: opacity 0.27s ease-in-out 0.07s; }
+.ct[data-night] .ct-day { visibility: hidden; transition: visibility 0s 0.4s; } /* or it shines through the soft edge */
 
 .ct-grain {
     opacity: 0.75;
@@ -103,7 +112,7 @@
 .ct[data-night] .ct-beam i {
     transform: none;
     opacity: 1;
-    transition: opacity 0.09s linear 0.44s, transform 0.3s cubic-bezier(0.25, 0.7, 0.35, 1) 0.44s;
+    transition: opacity 0.09s linear var(--dark), transform 0.3s cubic-bezier(0.25, 0.7, 0.35, 1) var(--dark);
 }
 
 .ct[data-night][data-phase='done'] .ct-beam i { transform: scale(2.4, 1.2); transition: transform 0.4s ease-out; }
@@ -133,18 +142,22 @@
     width: var(--c);
     height: 1em;
     text-align: center;
-    color: var(--ghost);
+    --print: var(--ghost);
+    --pale: color-mix(in srgb, var(--paper) 38%, transparent);
+    color: var(--print);
 }
 
 .ct-line [data-state='hit'] {
-    color: var(--ink);
+    --print: var(--ink);
+    --pale: color-mix(in srgb, var(--paper) 88%, transparent);
     opacity: var(--press);
     transform: translateY(var(--drop)) rotate(var(--lean));
     animation: ct-print 0.07s ease-out;
 }
 
 .ct-line [data-state='bad'] {
-    color: var(--bad);
+    --print: var(--bad);
+    --pale: #ff6b81;
     transform: rotate(var(--lean));
     animation: ct-print 0.07s ease-out;
 }
@@ -152,6 +165,11 @@
 @keyframes ct-print {
     from { opacity: 0.2; transform: translateY(calc(var(--c) * 0.12)); }
 }
+
+/* At night the lamp lights only part of the line. Letters outside its light are light themselves, and all are until it
+   comes on. */
+.ct[data-night] .ct-line span { color: var(--pale); transition: color 0.11s; }
+.ct[data-night] .ct-line [data-lit] { color: color-mix(in srgb, var(--print) var(--lamp), var(--pale)); }
 
 /* where the next letter lands */
 .ct-caret {
@@ -257,7 +275,7 @@
     transition: background-color 0.1s, box-shadow 0.1s;
 }
 
-.ct[data-night] .ct-slot { background: #ffd9c4; box-shadow: 0 0 calc(var(--c) * 0.7) #ffb9a6; transition-delay: 0.4s; }
+.ct[data-night] .ct-slot { background: #ffd9c4; box-shadow: 0 0 calc(var(--c) * 0.7) #ffb9a6; transition-delay: calc(var(--dark) - 0.04s); }
 
 .ct-light {
     position: absolute;
@@ -394,8 +412,8 @@
 }
 
 .ct-sheet:hover { transform: translateY(-2px); }
-.ct-sheet[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #e8752f; }
-.ct-sheet:focus-visible { outline: 2px solid #18181b; outline-offset: 3px; }
+.ct-sheet[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--color-white), 0 0 0 3.5px #e8752f; }
+.ct-sheet:focus-visible { outline: 2px solid var(--color-zinc-900); outline-offset: 3px; }
 
 .ct-switch {
     position: relative;
@@ -425,9 +443,16 @@
 [aria-checked='true'] > .ct-switch::before { transform: translateX(16px); background: #fff3e6; box-shadow: 0 0 10px #ffd0a8, 0 1px 4px rgba(40, 16, 38, 0.4); }
 .ct-toggle:active > .ct-switch::before { width: 23px; }
 .ct-toggle[aria-checked='true']:active > .ct-switch::before { transform: translateX(11px); }
-.ct-toggle:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; border-radius: 8px; }
+.ct-toggle:focus-visible { outline: 2px solid var(--color-zinc-900); outline-offset: 2px; border-radius: 8px; }
+
+/* When the whole site changes, the light uncovers this paper bit by bit: it is day or night at once, and only the lamp
+   waits until the daylight has gone. */
+html:active-view-transition .ct { --dark: 0.65s; }
+html:active-view-transition :is(.ct-dusk, .ct-body, .ct:not([data-night]) :is(.ct-slot, .ct-beam i)),
+html:active-view-transition .ct .ct-rod::before { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
+    .ct,
     .ct *,
     .ct *::before,
     .ct *::after { animation: none !important; transition: none !important; }

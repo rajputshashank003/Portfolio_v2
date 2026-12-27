@@ -26,7 +26,7 @@ const SmMenu = ({ onClose, menuOpen, setMenuOpen, clackIsNew = false }: SmMenuPr
             label: () => (
                 <div className='flex flex-row gap-2 justify-start items-center text-start'>
                     <div className='h-[25px] w-[25px] flex items-center justify-center'>
-                        <svg xmlns="http://www.w3.org/2000/svg" fill='black' viewBox="0 0 48 48" className="h-[22px] w-[22px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="var(--color-black)" viewBox="0 0 48 48" className="h-[22px] w-[22px]">
                             <path d="M43.47,25.71l-2.6-4.26l1.29-4.82c0.19-0.7-0.15-1.42-0.79-1.74l-4.49-2.18l-1.52-4.75c-0.22-0.68-0.89-1.11-1.61-1.03	L28.8,7.52l-3.84-3.18c-0.56-0.46-1.36-0.46-1.92,0L19.2,7.52l-4.95-0.59c-0.72-0.08-1.39,0.35-1.61,1.03l-1.52,4.75l-4.49,2.18	c-0.64,0.32-0.98,1.04-0.79,1.74l1.29,4.82l-2.6,4.26c-0.37,0.61-0.26,1.4,0.28,1.89l3.69,3.35l0.12,4.99	c0.01,0.72,0.54,1.32,1.25,1.44l4.92,0.83l2.79,4.13c0.41,0.6,1.17,0.82,1.84,0.54L24,40.91l4.58,1.97c0.2,0.08,0.4,0.12,0.59,0.12	c0.49,0,0.96-0.24,1.25-0.66l2.79-4.13l4.92-0.83c0.71-0.12,1.24-0.72,1.25-1.44l0.12-4.99l3.69-3.35	C43.73,27.11,43.84,26.32,43.47,25.71z M30.968,21.192l-8.017,9.289C22.655,30.822,22.236,31,21.814,31	c-0.322,0-0.646-0.104-0.92-0.316l-4.706-3.66c-0.436-0.339-0.514-0.967-0.175-1.403l0.614-0.789	c0.339-0.436,0.967-0.514,1.403-0.175l3.581,2.785l7.086-8.209c0.361-0.418,0.992-0.464,1.41-0.104l0.757,0.653	C31.282,20.142,31.329,20.773,30.968,21.192z"></path>
                         </svg>
                     </div>
@@ -156,8 +156,8 @@ const SmMenu = ({ onClose, menuOpen, setMenuOpen, clackIsNew = false }: SmMenuPr
             <div onClick={() => {
                 onClose();
                 setMenuOpen(false);
-            }} className="h-screen hidden opacity-0 menu_screen w-screen z-[999] bg-black/20 backdrop-blur-[7px] fixed top-0 right-0"></div>
-            <div className='menu_par h-[0px] opacity-0 overflow-hidden shadow-[0px_0px_12px] shadow-gray-700 flex flex-col w-[230px] bg-white z-[99999] backdrop-blur-[5px] text-zinc-900 absolute top-[10px] right-[70px] rounded-[12px] border-[1px] border-white'>
+            }} className="h-screen hidden opacity-0 menu_screen w-screen z-[999] bg-black/20 dark:bg-white/60 backdrop-blur-[7px] fixed top-0 right-0"></div>
+            <div className='menu_par h-[0px] opacity-0 overflow-hidden shadow-[0px_0px_12px] shadow-gray-700 dark:shadow-[#0009] flex flex-col w-[230px] bg-white dark:bg-zinc-100 z-[99999] backdrop-blur-[5px] text-zinc-900 absolute top-[10px] right-[70px] rounded-[12px] border-[1px] border-white dark:border-gray-200'>
                 <div ref={optionsContainer} className='flex m-2 pb-[8px] flex-col gap-2'>
                     {
                         map(menu_options, (item, ind) => (
@@ -209,15 +209,12 @@ const Option = ({ item, setMenuOpen, onClose }: OptionProps) => {
             whileTap={{
                 scale: 0.96
             }}
-            whileHover={{
-                backgroundColor: '#f4f4f5'
-            }}
             onClick={handleClick}
             transition={{
                 duration: 0.15,
                 ease: 'easeIn'
             }}
-            className="text-[17px] border border-gray-200/60 rounded-[8px] p-2.5 py-1.5 text-start font-medium cursor-pointer text-zinc-800"
+            className="text-[17px] border border-gray-200/60 rounded-[8px] p-2.5 py-1.5 text-start font-medium cursor-pointer text-zinc-800 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-200"
         >
             {item.label()}
         </motion.div>

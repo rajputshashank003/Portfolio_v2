@@ -9,9 +9,9 @@ const ProfileLinks = () => {
         { link: 'x.com/_rajputshashank' , name: "X (formerly Twitter)", handle: "@_rajputshashank", icon: <XLogo /> },
         { link: 'github.com/rajputshashank003' , name: "GitHub", handle: "@rajputshashank003", icon: <img src='/Logo/Github_logo.webp' className="h-[48px] w-[48px] bg-white" /> },
         { link: 'linkedin.com/in/rajputshashank/' , name: "LinkedIn", handle: "@rajputshashank", icon: <img src='/Logo/Linkedin_logo.webp' className="h-[48px] w-[48px] bg-white" /> },
-        { link: 'leetcode.com/rajputshashank' , name: "LeetCode", handle: "@rajputshashank", icon: <img src='/Logo/LeetCode_Logo.png' className="h-[48px] w-[48px] bg-zinc-950" /> },
-        { link: 'npmjs.com/~rajputshashank' , name: "NPM", handle: "@rajputshashank", icon: <img src='/Logo/npm_logo.png' className="h-[48px] w-[48px] bg-zinc-950" /> },
-        { link: (head(web_components) as any)?.link , name: (head(web_components) as any)?.title, handle: "Discovery Bar", icon: <img src={`/componentImages/${(head(web_components) as any)?.img}`} className="h-[48px] w-[48px] bg-zinc-950" /> },
+        { link: 'leetcode.com/rajputshashank' , name: "LeetCode", handle: "@rajputshashank", icon: <img src='/Logo/LeetCode_Logo.png' className="h-[48px] w-[48px] bg-tile" /> },
+        { link: 'npmjs.com/~rajputshashank' , name: "NPM", handle: "@rajputshashank", icon: <img src='/Logo/npm_logo.png' className="h-[48px] w-[48px] bg-tile" /> },
+        { link: (head(web_components) as any)?.link , name: (head(web_components) as any)?.title, handle: "Discovery Bar", icon: <img src={`/componentImages/${(head(web_components) as any)?.img}`} className="h-[48px] w-[48px] bg-tile" /> },
     ];
 
     return (
@@ -32,7 +32,7 @@ const ProfileLinks = () => {
                         className="flex items-center relative border-1 border-neutral-200 justify-between px-3 py-4 hover:bg-neutral-50 transition-colors"
                     >
                         <div className="flex items-center gap-[12px]">
-                            <div className="w-12 h-12 flex items-center justify-center bg-zinc-950 rounded-[12px] overflow-hidden ">
+                            <div className="w-12 h-12 flex items-center justify-center bg-tile rounded-[12px] overflow-hidden thumb">
                                 {s.icon}
                             </div>
                             <div>
