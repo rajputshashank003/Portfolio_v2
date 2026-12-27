@@ -20,6 +20,7 @@ export const fullstack = [
     },
     {
         img: "https://res.cloudinary.com/db8sjqkbg/image/upload/v1766167743/AIKSAVA_nlrlvm.png",
+        needsWhite: true,
         title: "Aiksava",
         link: "https://Aiksava.vercel.app",
         description: [

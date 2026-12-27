@@ -348,12 +348,12 @@ const Contact = () => {
                             <button
                                 type="submit"
                                 disabled={status === "loading"}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-400 text-white text-[15px] font-medium rounded-[10px] transition-all cursor-pointer disabled:cursor-not-allowed active:scale-[0.98] min-h-[46px]"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-400 dark:disabled:bg-zinc-300 text-white dark:disabled:text-zinc-500 text-[15px] font-medium rounded-[10px] transition-all cursor-pointer disabled:cursor-not-allowed active:scale-[0.98] min-h-[46px]"
                             >
                                 {status === "loading" ? (
                                     <>
                                         <svg
-                                            className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                                            className="animate-spin -ml-1 mr-2 h-4 w-4"
                                             xmlns="http://www.w3.org/2000/svg"
                                             fill="none"
                                             viewBox="0 0 24 24"

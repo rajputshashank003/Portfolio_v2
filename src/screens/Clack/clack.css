@@ -787,13 +787,7 @@ html[data-clack-sky][data-clack='day'] #root > .fixed { animation: clack-header-
     100% { background: var(--page); }
 }
 
-/* the phone menu opens over the page and keeps its own light colours */
-html[data-clack='night'] .menu_par {
-    --color-white: #fff;
-    --color-zinc-950: oklch(14.1% 0.005 285.823);
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media print, (prefers-reduced-motion: reduce) {
     html[data-clack],
     .clack *,
     .clack *::before,

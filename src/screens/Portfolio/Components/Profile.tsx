@@ -6,7 +6,7 @@ const Profile = () => {
     return (
         <BorderWrapper>
             <div className="w-full flex row ">
-                <div className="h-[160px] relative min-w-[160px] border-1 bg-gradient-to-t from-zinc-300 to-zinc-100 border-neutral-200 rounded-full overflow-hidden">
+                <div className="h-[160px] relative min-w-[160px] border-1 bg-gradient-to-t from-zinc-300 to-zinc-100 dark:from-zinc-400 dark:to-zinc-300 border-neutral-200 rounded-full overflow-hidden">
                     <img 
                         className="h-[80%] w-[80%] absolute left-1/2 -translate-x-1/2 bottom-0 object-cover"
                         src="/logo.webp"  

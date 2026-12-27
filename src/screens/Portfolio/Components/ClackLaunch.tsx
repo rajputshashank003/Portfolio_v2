@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { TbArrowRight, TbDeviceMobile, TbLamp2, TbPaint } from 'react-icons/tb';
 import BorderWrapper from '../../../components/BorderWrapper';
 import { PAPERS, type Paper } from '../../Clack/papers';
 import { createSound } from '../../Clack/sound';
+import { toggleTheme, useTheme } from '../../../theme/theme';
 import ClackTeaser from './ClackTeaser';
 
-// Clack's launch on the home page. The choices made here are the ones /clack remembers (clack-paper, clack-lamp,
-// clack-sound in localStorage), so the full test opens on the paper picked here.
+// Clack's launch on the home page. The choices made here are the ones /clack remembers (clack-paper and clack-sound in
+// localStorage), so the full test opens on the paper picked here. The lamp is the whole site's: see src/theme.
 const recall = (name: string) => {
     try {
         return localStorage.getItem(`clack-${name}`);
@@ -39,7 +40,7 @@ const ClackLaunch = () => {
     const sound = useRef<ReturnType<typeof createSound> | null>(null);
     if (!sound.current) sound.current = createSound();
     const [paper, setPaper] = useState<Paper>(() => PAPERS.find((name) => name === recall('paper')) ?? 'pink');
-    const [night, setNight] = useState(() => recall('lamp') === 'on');
+    const night = useTheme() === 'dark';
     const [muted, setMuted] = useState(() => recall('sound') === 'off');
 
     useEffect(() => {
@@ -57,13 +58,10 @@ const ClackLaunch = () => {
         remember('paper', name);
     };
 
-    const toggleLamp = () => {
+    const toggleLamp = (event: MouseEvent<HTMLButtonElement>) => {
         wake();
         sound.current!.play('lamp', 0.3);
-        setNight((on) => {
-            remember('lamp', on ? 'off' : 'on');
-            return !on;
-        });
+        toggleTheme(event.currentTarget);
     };
 
     const toggleSound = () => {
@@ -116,7 +114,7 @@ const ClackLaunch = () => {
                         </div>
                     </Row>
                     <Row icon={<TbLamp2 size={16} />} label="A lamp for late nights">
-                        <button type="button" role="switch" aria-checked={night} aria-label="Lamp" className="ct-toggle" onClick={toggleLamp}>
+                        <button type="button" role="switch" aria-checked={night} aria-label="Dark mode" className="ct-toggle" onClick={toggleLamp}>
                             <i className="ct-switch block" />
                         </button>
                     </Row>

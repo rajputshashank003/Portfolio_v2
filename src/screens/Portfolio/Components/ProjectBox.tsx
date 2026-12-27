@@ -61,8 +61,7 @@ const ProjectBox = ({
     return (
         <div>
             <div
-                style={{ ...(isExpanded && { boxShadow: '0px 1px 3px #71717A' }) }}
-                className="border-b-1 flex h-fit w-full border-zinc-300"
+                className={`border-b-1 flex h-fit w-full border-zinc-300 ${isExpanded ? 'shadow-[0px_1px_3px_#71717A] dark:bg-zinc-50 dark:shadow-none' : ''}`}
                 onClick={handleToggleDescription}
             >
                 <div className="min-w-[72px] border-r-1 flex justify-center items-center border-zinc-200 border-dashed min-h-full">

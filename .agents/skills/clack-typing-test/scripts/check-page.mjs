@@ -1,6 +1,6 @@
 // Checks the typing page in a real browser: whole runs, mistakes, the settings menu, the papers, a phone keyboard,
 // leaving the page and smoothness.
-//   npm run build && npm run preview
+//   npm run build && npm run preview -- --strictPort
 //   node .agents/skills/clack-typing-test/scripts/check-page.mjs [address] [part of a check's name, to run only that one]
 // Needs Node 22 or newer and Google Chrome, which runs hidden with a throwaway profile. Set CHROME to its path if it is
 // not found. The address is http://localhost:4173 unless given. All checks take about 45 seconds. They work against
@@ -96,6 +96,7 @@ const open = async ({ width, height, phone = false }) => {
     await send('Runtime.enable');
     await resize(width, height);
     if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `
         window.soundsPlayed = 0;
         const start = AudioBufferSourceNode.prototype.start;
@@ -105,6 +106,8 @@ const open = async ({ width, height, phone = false }) => {
     return {
         errors, send, run, resize, go, key, click, tap,
         store: (name, value) => run(`localStorage.setItem('clack-${name}', '${value}')`),
+        storeNight: () => run(`localStorage.setItem('theme', 'dark')`),
+        isNight: () => run(`return document.documentElement.dataset.clack === 'night'`),
         phase: () => run(`return document.querySelector('.clack-stage').dataset.phase`),
         focused: () => run(`return document.activeElement.className === 'clack-field'`),
         sounds: () => run('return window.soundsPlayed'),
@@ -341,15 +344,17 @@ const checks = {
             return JSON.stringify([[bar, ...bar.querySelectorAll('*')].map(style), style(document.documentElement), document.documentElement.getAttributeNames()]);
         `);
         await page.go('/portfolio');
-        await page.store('lamp', 'on');
+        await page.storeNight();
+        await page.store('seen', '1'); // or the marks that say "new" would be gone afterwards
         await page.store('paper', 'mint');
         await page.store('tint', 'on');
+        await page.go('/portfolio');
         const footer = () => page.run(`return document.body.innerText.includes('Built by rajputshashank')`);
         const before = await header();
         const footerBefore = await footer();
         await page.run(`${item('clack')}.click()`);
         await sleep(900);
-        check(await page.phase() === 'ready' && await header() !== before, 'the menu entry opens it, and the header follows the night');
+        check(await page.phase() === 'ready' && await page.isNight() && await header() !== before, 'the menu entry opens it, and the header follows its night');
         const scrolls = await page.run('return document.documentElement.scrollHeight > innerHeight');
         check(footerBefore && !(await footer()) && !scrolls, 'the footer is gone here, and the page does not scroll');
         await page.key((await page.upcoming())[0][0]);
@@ -369,9 +374,10 @@ const checks = {
 // The processor is slowed down on purpose, to stand in for an older phone and laptop.
 const smoothness = ([width, height, phone], slowdown) => [{ width, height, phone }, async (page, check) => {
     await page.go('/clack');
-    await page.store('lamp', 'on');
+    await page.storeNight();
     await page.store('blink', 'on');
     await page.go('/clack');
+    check(await page.isNight(), 'it is night');
     await page.run(`document.querySelector('.clack-field').focus()`);
     const words = await page.upcoming();
     await page.send('Emulation.setCPUThrottlingRate', { rate: slowdown });

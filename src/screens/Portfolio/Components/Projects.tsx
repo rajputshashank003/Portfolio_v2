@@ -14,7 +14,7 @@ const Projects = () => {
                 { map(fullstack, (opt: any, i : number) => (
                     <ProjectBox
                         project={opt.title}
-                        logo={<img src={startsWith(opt?.img, 'https') ? opt.img : `/componentImages/${opt.img}`} className='h-[48px] w-[48px] rounded-[12px] ' />}
+                        logo={<img src={startsWith(opt?.img, 'https') ? opt.img : `/componentImages/${opt.img}`} className={`h-[48px] w-[48px] rounded-[12px] thumb ${opt.needsWhite ? 'dark:bg-zinc-900' : ''}`} />}
                         duration={opt.duration}
                         description={opt.description}
                         techStack={opt.techStack}

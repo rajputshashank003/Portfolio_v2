@@ -8,13 +8,13 @@ const FeedbackFormBox = () => {
     const [renderFeedbackForm, setRenderFeedbackForm] = useState(false);
 
     return (
-        <div className="relative bg-zinc-100 h-[500px] w-full flex justify-center items-center">
+        <div className="relative bg-zinc-100 dark:bg-white h-[500px] w-full flex justify-center items-center">
             {!renderFeedbackForm
-                && <div className=" pointer-events-none p-[8px] px-[18px] absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] bg-zinc-400 rounded-[12px] cursor-pointer">
+                && <div className=" pointer-events-none p-[8px] px-[18px] absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] bg-zinc-400 dark:bg-zinc-300 rounded-[12px] cursor-pointer">
                     Render Component
                 </div>
             }
-            <div style={{ opacity: renderFeedbackForm ? 1 : 0}} onClick={() => {
+            <div data-theme="light" style={{ opacity: renderFeedbackForm ? 1 : 0}} onClick={() => {
                 setRenderFeedbackForm(true);
             }}>
                 <FeedbackForm onSubmit={() => { }} />
@@ -32,9 +32,9 @@ export const components = [
             <Counter
                 min={18}
                 max={22}
-                buttonColor="black"
-                iconColor="white"
-                textColor="black"
+                buttonColor="var(--color-black)"
+                iconColor="var(--color-white)"
+                textColor="var(--color-black)"
             />
         ),
         code: ((s) => { const t = s.replace(/^\n+|\n+$/g, ""); const i = Math.min(...t.split("\n").filter(l => l.trim()).map(l => l.match(/^(\s*)/)![1].length)); return t.split("\n").map(l => l.slice(i)).join("\n"); })(`

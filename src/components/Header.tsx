@@ -2,6 +2,7 @@ import BorderWrapper from "./BorderWrapper";
 import SmMenu from "./SmMenu.tsx";
 import { useEffect, useRef, useState } from "react";
 import MenuIcon from "./MenuIcon.tsx";
+import ThemeToggle from "./ThemeToggle.tsx";
 import { map } from "lodash";
 import { ScreensOptions } from "./utils.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -61,7 +62,7 @@ const Header = () => {
 
     const renderSmallDisplayMenu = () => {
         return (
-            <div className="w-full md:hidden">
+            <div className="md:hidden">
                 <div className="w-full flex relative justify-end z-[9999]">
                     <div className="w-[30px] h-[30px] rounded-full p-[4px] flex justify-center items-center scale-[0.9]">
                         <MenuIcon triggerClose={triggerClose} onClick={() => setMenuOpen(prev => !prev)} />
@@ -74,13 +75,12 @@ const Header = () => {
 
     return (
         <BorderWrapper boxClass={'flex text-[18px] justify-end gap-[12px] px-[12px] py-[8px]'}>
-            {renderSmallDisplayMenu()}
             {
                 map(ScreensOptions, (opt: string) => (
                     <div
                         key={opt}
                         style={{
-                            ...(isOptionActive(opt) && { color: 'var(--nav-active, black)' }),
+                            ...(isOptionActive(opt) && { color: 'var(--nav-active, var(--color-black))' }),
                         }}
                         onClick={() => handleNavClick(opt)}
                         className="relative text-neutral-400 max-md:hidden cursor-pointer first-letter:uppercase hover:text-neutral-700 transition-colors" >
@@ -91,6 +91,8 @@ const Header = () => {
                     </div>
                 ))
             }
+            <ThemeToggle />
+            {renderSmallDisplayMenu()}
         </BorderWrapper>
     )
 }

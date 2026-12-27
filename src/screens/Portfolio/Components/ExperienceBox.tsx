@@ -83,7 +83,7 @@ const ExperienceBox = ({
                     )}
                     {opt?.icon
                         ? opt.icon
-                        : <div className="flex z-[1] mt-[2px] size-6 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 ring-1 ring-edge ring-offset-1 ring-offset-background" aria-hidden="true">
+                        : <div className="flex z-[1] mt-[2px] size-6 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 ring-1 ring-zinc-500 dark:ring-zinc-300 ring-offset-1 ring-offset-white" aria-hidden="true">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-code-xml size-4" aria-hidden="true">
                                 <path d="m18 16 4-4-4-4"></path>
                                 <path d="m6 8-4 4 4 4"></path>

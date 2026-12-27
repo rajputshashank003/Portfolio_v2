@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Link } from 'react-router-dom';
 import { TbVolume, TbVolumeOff } from 'react-icons/tb';
 import type { createSound } from '../../Clack/sound';
+import { isChanging } from '../../../theme/theme';
 import './clackTeaser.css';
 
 // One line of Clack on the home page. It types a line by itself once it is in view, then waits for the visitor:
@@ -121,15 +122,18 @@ const ClackTeaser = ({ sound, night, muted, onMute, wake }: Props) => {
         const element = root.current!;
         let timer = 0;
         let typed = 0;
+        const later = (next: () => void, wait: number) => {
+            timer = window.setTimeout(() => (isChanging() ? later(next, 100) : next()), wait);
+        };
         const step = () => {
             typed += 1;
             setLines([{ ...linesRef.current[0], typed: DEMO.slice(0, typed) }]);
             setStrikes((n) => n + 1);
             if (typed < DEMO.length) {
                 const ch = DEMO[typed];
-                timer = window.setTimeout(step, (ch === ' ' ? 150 : 72) + Math.abs(Math.sin(typed * 7.13)) * 70);
+                later(step, (ch === ' ' ? 150 : 72) + Math.abs(Math.sin(typed * 7.13)) * 70);
             } else {
-                timer = window.setTimeout(() => {
+                later(() => {
                     next.current = 0;
                     newLine(false);
                 }, 900);
@@ -139,7 +143,7 @@ const ClackTeaser = ({ sound, night, muted, onMute, wake }: Props) => {
             ([entry]) => {
                 if (!entry.isIntersecting || timer) return;
                 observer.disconnect();
-                timer = window.setTimeout(step, 600);
+                later(step, 600);
             },
             { threshold: 0.5 },
         );
@@ -268,6 +272,7 @@ const ClackTeaser = ({ sound, night, muted, onMute, wake }: Props) => {
             <div className="ct-text" aria-hidden="true">
                 {lines.map((line, i) => {
                     const age = last - i;
+                    const beam = 5.1 + age * 2.4; // half the lamp's light at this line, in letters
                     return (
                         <div
                             key={line.id}
@@ -275,10 +280,11 @@ const ClackTeaser = ({ sound, night, muted, onMute, wake }: Props) => {
                             style={{ left: margin, transform: `translateY(${-age * cell * 2.1}px)`, opacity: [1, 0.62, 0.38, 0.2, 0.08][age] ?? 0 }}>
                             {[...line.target].map((ch, j) => {
                                 const typed = line.typed[j];
-                                if (typed === undefined) return <span key={j}>{ch}</span>;
+                                const lit = Math.abs(j - at) < beam || undefined;
+                                if (typed === undefined) return <span key={j} data-lit={lit}>{ch}</span>;
                                 const state = typed === ch ? 'hit' : 'bad';
                                 return (
-                                    <span key={j} data-state={state} style={ink(line.id, j)}>
+                                    <span key={j} data-state={state} data-lit={lit} style={ink(line.id, j)}>
                                         {typed === ' ' && state === 'bad' ? '·' : typed}
                                     </span>
                                 );

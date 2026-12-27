@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { toggleTheme, useTheme } from '../../theme/theme.ts';
 import { LIMITS, type Score, type WordStyle } from './engine.ts';
 import { PAPERS, type Paper } from './papers.ts';
 import { createSession, type Phase } from './session.ts';
@@ -19,14 +20,23 @@ const remember = (name: string, value: string) => {
     }
 };
 
-// Day and night are set on <html>, so the shared header can follow. Leaving the page removes every trace.
+// Day and night come from the site's theme. This marks them on <html> for the page's own dusk and dawn, and leaving the
+// page removes every trace.
 const useNight = (lamp: boolean) => {
     const opening = useRef(true);
 
     useLayoutEffect(() => {
+        const print = matchMedia('print');
+        const mark = () => {
+            document.documentElement.dataset.clack = lamp && !print.matches ? 'night' : 'day';
+        };
+        mark();
+        print.addEventListener('change', mark);
+        return () => print.removeEventListener('change', mark);
+    }, [lamp]);
+
+    useLayoutEffect(() => {
         const page = document.documentElement;
-        page.dataset.clack = lamp ? 'night' : 'day';
-        remember('lamp', lamp ? 'on' : 'off');
         if (opening.current) {
             opening.current = false;
             return;
@@ -67,7 +77,7 @@ export const useClack = (withSettings: boolean) => {
     const [result, setResult] = useState<Score | null>(null);
     const [away, setAway] = useState(false);
     const [caps, setCaps] = useState(false);
-    const [lamp, setLamp] = useState(() => recall('lamp') === 'on');
+    const lamp = useTheme() === 'dark';
     const [blink, setBlink] = useState(() => recall('blink') === 'on');
     const [muted, setMuted] = useState(() => recall('sound') === 'off');
 
@@ -130,7 +140,7 @@ export const useClack = (withSettings: boolean) => {
         restart: () => session.current?.restart(),
         toggleLamp: () => {
             session.current?.lampClick();
-            setLamp((on) => !on);
+            toggleTheme();
         },
         toggleBlink: () => {
             session.current?.lampClick();

@@ -1,0 +1,164 @@
+@custom-variant dark {
+    @media screen {
+        &:where([data-theme='dark'] *) { @slot; }
+    }
+}
+
+@theme {
+    --color-tile: var(--color-zinc-950);
+    --color-lamp: #ff8f3d;
+}
+
+@layer theme {
+    :root {
+        --hatch: #f3f3f3;
+        color-scheme: only light;
+        background: var(--color-white);
+        color: var(--color-black);
+    }
+
+    /* Tailwind's classes read these, so new values here recolour the whole site. Each step does the same job as by day.
+       Only on screens: the printed page stays light. */
+    @media screen {
+        [data-theme='dark'] {
+            --color-white: #0a0a0c;
+            --color-black: #f4f4f5;
+            --color-tile: #18181c;
+            --hatch: #17171a;
+
+            --color-zinc-50: #111114;
+            --color-zinc-100: #18181c;
+            --color-zinc-200: #232328;
+            --color-zinc-300: #313137;
+            --color-zinc-400: #85858f;
+            --color-zinc-500: #a1a1aa;
+            --color-zinc-600: #b1b1b9;
+            --color-zinc-700: #c1c1c9;
+            --color-zinc-800: #dcdce1;
+            --color-zinc-900: #e9e9ec;
+            --color-zinc-950: #f4f4f5;
+
+            --color-neutral-50: var(--color-zinc-50);
+            --color-neutral-200: var(--color-zinc-200);
+            --color-neutral-300: var(--color-zinc-300);
+            --color-neutral-400: var(--color-zinc-400);
+            --color-neutral-500: var(--color-zinc-500);
+            --color-neutral-700: var(--color-zinc-700);
+            --color-gray-200: #2a2a30;
+            --color-gray-800: #d2d2d9;
+
+            --color-rose-50: #201116;
+            --color-rose-200: #4a2029;
+            --color-rose-400: #c4495f;
+            --color-rose-500: #fb7185;
+            --color-rose-700: #fda4af;
+            --color-emerald-50: #0d1b16;
+            --color-emerald-200: #1d4537;
+            --color-emerald-600: #34d399;
+
+            color-scheme: dark;
+            -webkit-font-smoothing: antialiased;
+        }
+    }
+}
+
+/* An island that keeps its day colours: the feedback box is dark by design. */
+[data-theme='dark'] [data-theme='light'] {
+    --color-zinc-300: theme(colors.zinc.300);
+    --color-zinc-400: theme(colors.zinc.400);
+    --color-zinc-500: theme(colors.zinc.500);
+    --color-zinc-800: theme(colors.zinc.800);
+    --color-zinc-900: theme(colors.zinc.900);
+    --color-zinc-950: theme(colors.zinc.950);
+    --color-neutral-200: theme(colors.neutral.200);
+}
+
+/* Pictures: a thin inner line at night, or dark screenshots melt into the page, and a little less glare. Icons stay bare. */
+@utility thumb {
+    @media screen {
+        [data-theme='dark'] &:not([src$='.svg']) {
+            outline: 1px solid var(--color-zinc-200);
+            outline-offset: -1px;
+            filter: brightness(0.9);
+        }
+    }
+}
+
+/* The lit lamp in the header glows, once the daylight has arrived in it. */
+.lamp { transition: scale 0.2s; }
+:active > .lamp { scale: 0.9; }
+
+@media screen {
+    [data-theme='dark'] .lamp {
+        filter: drop-shadow(0 0 5px rgb(255 143 61 / 0.6));
+        transition: scale 0.2s, filter 0.3s 0.4s;
+    }
+
+    /* switched off: the picture taken of it neither glows nor is orange */
+    [data-reveal='day']:active-view-transition .lamp { filter: grayscale(1); transition: scale 0.2s; }
+}
+
+/* --- the change between day and night ------------------------------------------------------------------------------- */
+
+@property --reach {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+/* only the light moves: no colour may fade on its own underneath it */
+:active-view-transition :is(.transition, .transition-all, .transition-colors, .duration-400) { transition-duration: 0s; }
+
+/* The switch that was pressed shows its new state at once. The old one stays underneath, because Safari may not draw the
+   new one before the end. */
+::view-transition-group(lamp),
+::view-transition-old(lamp),
+::view-transition-new(lamp) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-reveal]::view-transition-old(root),
+    [data-reveal]::view-transition-new(root) { animation: none; }
+
+    /* the bright page is the layer that moves */
+    [data-reveal='night']::view-transition-old(root),
+    [data-reveal='day']::view-transition-new(root) {
+        z-index: 1;
+        mask-image: radial-gradient(
+            circle var(--reach) at var(--x) var(--y),
+            #000 40%, rgb(0 0 0 / 0.8) 57%, rgb(0 0 0 / 0.39) 74%, rgb(0 0 0 / 0.06) 91%, transparent
+        );
+        animation: daylight 0.55s cubic-bezier(0.6, 0, 0.75, 0.6) both;
+    }
+
+    [data-reveal='night']::view-transition-old(root) { animation-direction: reverse; }
+}
+
+@keyframes daylight {
+    to { --reach: calc(var(--far) / 0.4); } /* the bright 40% of the light then covers the farthest corner */
+}
+
+/* --- the light on the mouse, at night --------------------------------------------------------------------------------- */
+
+.pointer-light { display: none; }
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    [data-theme='dark']:not([data-clack]) .pointer-light {
+        display: block;
+        position: fixed;
+        z-index: 3;
+        top: -320px;
+        left: -320px;
+        width: 640px;
+        height: 640px;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: overlay;
+        background: radial-gradient(
+            closest-side,
+            rgb(255 238 218 / 0.4), rgb(255 238 218 / 0.34) 25%, rgb(255 238 218 / 0.19) 50%, rgb(255 238 218 / 0.06) 75%, transparent
+        );
+        transition: opacity 0.25s, translate 0s; /* named, so a glide goes on while it fades */
+    }
+
+    html[data-theme='dark'] .pointer-light[data-on] { opacity: 1; transition: opacity 0.4s, translate 0.3s cubic-bezier(0.2, 0.7, 0.3, 1); }
+}
